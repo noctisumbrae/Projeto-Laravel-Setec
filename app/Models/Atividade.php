@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -18,12 +19,23 @@ class Atividade extends Model
 
     protected $fillable = [
         'edicao_id', 'local_id', 'titulo', 'descricao', 'tipo',
-        'responsavel', 'inicio', 'duracao_minutos', 'capacidade',
+        'responsavel', 'inicio', 'duracao_minutos', 'data', 'horario',
+        'duracao', 'capacidade',
+        'qr_token', 'presenca_inicio', 'presenca_fim',
     ];
 
     protected $casts = [
         'inicio' => 'datetime',
+        'data' => 'date',
+        'presenca_inicio' => 'datetime',
+        'presenca_fim' => 'datetime',
+        'duracao' => 'integer',
     ];
+
+    public function presencas(): HasMany
+    {
+        return $this->hasMany(Presenca::class);
+    }
 
     // ---------- Relacionamentos ----------
 

@@ -19,6 +19,14 @@
             <a href="{{ route('atividades.index') }}">
                 Palestras e Minicursos
             </a>
+
+            @auth
+                @if(auth()->user()->ehAdmin())
+                    <a href="{{ route('presencas.index') }}">
+                        Presenças
+                    </a>
+                @endif
+            @endauth
         </nav>
     </header>
 

@@ -63,6 +63,14 @@
             @endforeach
         </select>
 
+        <label for="presenca_inicio">Início do período de presença</label>
+        <input type="datetime-local" id="presenca_inicio" name="presenca_inicio"
+               value="{{ old('presenca_inicio') }}">
+
+        <label for="presenca_fim">Fim do período de presença</label>
+        <input type="datetime-local" id="presenca_fim" name="presenca_fim"
+               value="{{ old('presenca_fim') }}">
+
         <button type="submit">Cadastrar Atividade</button>
 
         <a href="{{ route('atividades.index') }}">

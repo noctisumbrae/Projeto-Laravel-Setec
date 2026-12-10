@@ -28,6 +28,8 @@ class AtividadeRequest extends FormRequest
             'duracao' => ['required', 'integer', 'min:1'],
             'capacidade' => ['required', 'integer', 'min:1'],
             'local_id' => ['required', 'exists:locals,id'],
+            'presenca_inicio' => ['nullable', 'date'],
+            'presenca_fim' => ['nullable', 'date', 'after_or_equal:presenca_inicio'],
         ];
     }
 

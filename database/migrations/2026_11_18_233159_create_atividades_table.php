@@ -9,33 +9,52 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('atividades', function (Blueprint $table) {
-            $table->id();
+        if (! Schema::hasTable('atividades')) {
+            Schema::create('atividades', function (Blueprint $table) {
+                $table->id();
+                $table->string('titulo');
+                $table->text('descricao');
+                $table->enum('tipo', ['palestra', 'minicurso']);
+                $table->string('responsavel');
+                $table->date('data');
+                $table->time('horario');
+                $table->unsignedInteger('duracao');
+                $table->unsignedInteger('capacidade');
+                $table->foreignId('local_id')->constrained('locals')->restrictOnDelete();
+                $table->timestamps();
+            });
 
-            $table->string('titulo');
-            $table->text('descricao');
+            return;
+        }
 
-            $table->enum('tipo', [
-                'palestra',
-                'minicurso',
-            ]);
-
-            $table->string('responsavel');
-            $table->date('data');
-            $table->time('horario');
-            $table->unsignedInteger('duracao');
-            $table->unsignedInteger('capacidade');
-
-            $table->foreignId('local_id')
-                ->constrained('locals')
-                ->restrictOnDelete();
-
-            $table->timestamps();
+        Schema::table('atividades', function (Blueprint $table) {
+            if (! Schema::hasColumn('atividades', 'data')) {
+                $table->date('data')->nullable();
+            }
+            if (! Schema::hasColumn('atividades', 'horario')) {
+                $table->time('horario')->nullable();
+            }
+            if (! Schema::hasColumn('atividades', 'duracao')) {
+                $table->unsignedInteger('duracao')->nullable();
+            }
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('atividades');
+        if (! Schema::hasColumn('atividades', 'edicao_id')) {
+            Schema::dropIfExists('atividades');
+            return;
+        }
+
+        Schema::table('atividades', function (Blueprint $table) {
+            $columns = collect(['data', 'horario', 'duracao'])
+                ->filter(fn (string $column) => Schema::hasColumn('atividades', $column))
+                ->all();
+
+            if ($columns !== []) {
+                $table->dropColumn($columns);
+            }
+        });
     }
 };

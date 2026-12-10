@@ -68,6 +68,14 @@
             @endforeach
         </select>
 
+        <label for="presenca_inicio">Início do período de presença:</label>
+        <input type="datetime-local" id="presenca_inicio" name="presenca_inicio"
+            value="{{ old('presenca_inicio', optional($atividade->presenca_inicio)->format('Y-m-d\TH:i')) }}">
+
+        <label for="presenca_fim">Fim do período de presença:</label>
+        <input type="datetime-local" id="presenca_fim" name="presenca_fim"
+            value="{{ old('presenca_fim', optional($atividade->presenca_fim)->format('Y-m-d\TH:i')) }}">
+
         <button type="submit">Salvar Alterações</button>
 
         <a href="{{ route('atividades.index') }}">
