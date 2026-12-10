@@ -2,7 +2,6 @@
 @extends('layouts.app')
 
 @section('content')
-<main class="container">
     <h1>Gerenciamento de Atividades</h1>
 
     <p>Palestras e minicursos da SETEC.</p>
@@ -63,5 +62,4 @@
     </table>
 
     {{ $atividades->links() }}
-</main>
 @endsection

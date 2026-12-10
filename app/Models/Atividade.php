@@ -6,23 +6,31 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * MODEL PROVISÓRIO - pertence à EQUIPE 1 (palestras e minicursos).
- * Os métodos de vagas e de conflito de horário são usados pela Equipe 2.
+ * Atividade da Semana de Tecnologia (palestra ou minicurso).
+ *
+ * Também concentra as regras de vagas e conflito de horário usadas pelo
+ * módulo de inscrições (Equipe 2) e o token de presença usado pela Equipe 4.
  */
 class Atividade extends Model
 {
     public const TIPO_PALESTRA  = 'palestra';
     public const TIPO_MINICURSO = 'minicurso';
 
+    /** EQUIPE 4 - janela de check-in: abre 1h antes e fecha 2h após o término. */
+    public const CHECKIN_ANTECEDENCIA_MINUTOS = 60;
+    public const CHECKIN_TOLERANCIA_MINUTOS   = 120;
+
     protected $table = 'atividades';
 
     protected $fillable = [
         'edicao_id', 'local_id', 'titulo', 'descricao', 'tipo',
-        'responsavel', 'inicio', 'duracao_minutos', 'capacidade',
+        'responsavel', 'inicio', 'duracao_minutos', 'capacidade', 'qr_token',
     ];
 
     protected $casts = [
@@ -46,6 +54,27 @@ class Atividade extends Model
         return $this->belongsToMany(Inscricao::class, 'inscricao_atividade')
             ->withPivot('status')
             ->withTimestamps();
+    }
+
+    public function inscricaoAtividades(): HasMany
+    {
+        return $this->hasMany(InscricaoAtividade::class);
+    }
+
+    /** Presenças de todas as escolhas confirmadas desta atividade (Equipe 4). */
+    public function presencas(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            Presenca::class,
+            InscricaoAtividade::class,
+            'atividade_id',
+            'inscricao_atividade_id',
+        );
+    }
+
+    public function hasToken(): bool
+    {
+        return ! empty($this->qr_token);
     }
 
     // ---------- Escopos ----------
@@ -77,6 +106,28 @@ class Atividade extends Model
     public function getRotuloTipoAttribute(): string
     {
         return $this->tipo === self::TIPO_MINICURSO ? 'Minicurso' : 'Palestra';
+    }
+
+    // ---------- Check-in por QR Code (Equipe 4) ----------
+
+    /** Início e fim da janela em que o participante pode confirmar presença. */
+    public function janelaCheckin(): array
+    {
+        return [
+            $this->inicio->copy()->subMinutes(self::CHECKIN_ANTECEDENCIA_MINUTOS),
+            $this->fim->copy()->addMinutes(self::CHECKIN_TOLERANCIA_MINUTOS),
+        ];
+    }
+
+    public function checkinAberto(): bool
+    {
+        if ((bool) config('app.presenca_sem_janela', false)) {
+            return true;
+        }
+
+        [$abre, $fecha] = $this->janelaCheckin();
+
+        return now()->between($abre, $fecha);
     }
 
     // ---------- Regras de horário ----------

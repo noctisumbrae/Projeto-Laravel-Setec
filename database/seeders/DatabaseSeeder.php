@@ -8,6 +8,10 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Base inicial sem dados de domínio.
+        // Dados de demonstração do evento (edição, locais, atividades e usuários).
+        $this->call(Equipe2DemoSeeder::class);
+
+        // Os dados fictícios de certificados são opcionais e usados pelos testes:
+        // php artisan db:seed --class=CertificadosTesteSeeder
     }
 }

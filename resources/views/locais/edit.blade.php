@@ -2,7 +2,6 @@
 @extends('layouts.app')
 
 @section('content')
-<main class="container">
     <h1>Editar Local</h1>
 
     <p>Atualize as informações do local cadastrado.</p>
@@ -64,5 +63,4 @@
             Cancelar
         </a>
     </form>
-</main>
 @endsection

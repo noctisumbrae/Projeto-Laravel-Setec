@@ -1,41 +1,44 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nova Inscrição (Equipe 3)</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
-    <div class="container mt-4">
-        <h2>Nova Inscrição</h2>
-        
-        <form action="{{ route('inscricoes.store') }}" method="POST">
-            @csrf
-            
-            <div class="mb-3">
-                <label class="form-label">Usuário</label>
-                <select name="user_id" class="form-select" required>
-                    <option value="">Selecione um usuário</option>
-                    @foreach ($users as $user)
-                        <option value="{{ $user->id }}">{{ $user->name }} ({{ $user->getRotuloTipoAttribute }})</option>
-                    @endforeach
-                </select>
+@extends('layouts.app')
+
+@section('title', 'Fazer inscrição')
+
+@section('content')
+    <div class="cartao cartao--form">
+        <h1>Confirmar inscrição</h1>
+        <p class="texto-suave">{{ $edicao->nome }}</p>
+
+        <div class="grade grade--3 mt">
+            <div>
+                <div class="dado__rotulo">Período do evento</div>
+                <div class="dado__valor">
+                    {{ $edicao->data_inicio->format('d/m/Y') }} a {{ $edicao->data_fim->format('d/m/Y') }}
+                </div>
             </div>
-            
-            <div class="mb-3">
-                <label class="form-label">Edição</label>
-                <select name="edicao_id" class="form-select" required>
-                    <option value="">Selecione uma edição</option>
-                    @foreach ($edicoes as $edicao)
-                        <option value="{{ $edicao->id }}">{{ $edicao->nome }} ({{ $edicao->ano }})</option>
-                    @endforeach
-                </select>
+            <div>
+                <div class="dado__rotulo">Taxa de inscrição</div>
+                <div class="dado__valor">R$ {{ number_format((float) $edicao->valor_inscricao, 2, ',', '.') }}</div>
             </div>
-            
-            <button type="submit" class="btn btn-primary">Criar Inscrição</button>
-            <a href="{{ route('inscricoes.index') }}" class="btn btn-secondary">Voltar</a>
-        </form>
+            <div>
+                <div class="dado__rotulo">Seu período de inscrição</div>
+                <div class="dado__valor">{{ $edicao->descricaoPeriodo(auth()->user()->tipo_participante) }}</div>
+            </div>
+        </div>
+
+        @if($motivo)
+            <div class="alerta alerta--aviso mt">{{ $motivo }}</div>
+        @else
+            <div class="alerta alerta--aviso mt">
+                A inscrição fica <strong>pendente</strong> até a confirmação do pagamento via Pix.
+                Você poderá escolher as atividades logo após criar a inscrição.
+            </div>
+
+            <form action="{{ route('inscricoes.store') }}" method="POST" class="mt">
+                @csrf
+                <div class="acoes">
+                    <button type="submit" class="botao">Confirmar inscrição</button>
+                    <a class="botao botao--claro" href="{{ route('home') }}">Cancelar</a>
+                </div>
+            </form>
+        @endif
     </div>
-</body>
-</html>
+@endsection

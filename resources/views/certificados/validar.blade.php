@@ -71,7 +71,6 @@
 </head>
 
 <body>
-    <main class="container">
 
         <h1>Validação de Certificados</h1>
 
@@ -135,6 +134,5 @@
             </div>
         @endif
 
-    </main>
 </body>
 </html>

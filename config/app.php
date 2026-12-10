@@ -9,6 +9,10 @@ return [
     'debug' => (bool) env('APP_DEBUG', false),
     'url' => env('APP_URL', 'http://localhost'),
     'timezone' => 'America/Sao_Paulo',
+
+    // EQUIPE 4 - quando true, o check-in por QR Code ignora a janela de horário
+    // (útil para demonstrações e testes locais).
+    'presenca_sem_janela' => (bool) env('PRESENCA_SEM_JANELA', false),
     'locale' => env('APP_LOCALE', 'pt_BR'),
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'pt_BR'),
     'faker_locale' => env('APP_FAKER_LOCALE', 'pt_BR'),

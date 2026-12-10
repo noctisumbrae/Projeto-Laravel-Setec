@@ -2,7 +2,6 @@
 @extends('layouts.app')
 
 @section('content')
-<main class="container">
     <h1>Detalhes do Local</h1>
 
     <p>Informações do local cadastrado na SETEC.</p>
@@ -34,5 +33,4 @@
     <a href="{{ route('locais.index') }}">
         Voltar para a Listagem
     </a>
-</main>
 @endsection

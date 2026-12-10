@@ -2,7 +2,6 @@
 @extends('layouts.app')
 
 @section('content')
-<main class="container">
     <h1>Cadastrar Local</h1>
 
     <p>Cadastre uma sala, laboratório ou auditório da SETEC.</p>
@@ -63,5 +62,4 @@
             Voltar
         </a>
     </form>
-</main>
 @endsection

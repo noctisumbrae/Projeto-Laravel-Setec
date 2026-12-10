@@ -5,10 +5,6 @@
 @section('content')
     <h2>Palestrantes e Instrutores</h2>
 
-    @if (session('success'))
-        <div role="alert">{{ session('success') }}</div>
-    @endif
-
     <p><a href="{{ route('speakers.create') }}">Cadastrar palestrante/instrutor</a></p>
 
     @if ($speakers->count())

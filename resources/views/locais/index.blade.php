@@ -2,7 +2,6 @@
 @extends('layouts.app')
 
 @section('content')
-<main class="container">
     <h1>Gerenciamento de Locais</h1>
 
     <p>Salas, laboratórios e auditórios da SETEC.</p>
@@ -64,5 +63,4 @@
     </table>
 
     {{ $locais->links() }}
-</main>
 @endsection

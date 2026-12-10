@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * MODEL - Inscrição de um participante em uma edição (EQUIPE 2).
@@ -40,6 +41,11 @@ class Inscricao extends Model
         return $this->belongsToMany(Atividade::class, 'inscricao_atividade')
             ->withPivot('status')
             ->withTimestamps();
+    }
+
+    public function inscricaoAtividades(): HasMany
+    {
+        return $this->hasMany(InscricaoAtividade::class);
     }
 
     // ---------- Regras ----------

@@ -1,7 +1,11 @@
-@if(session('sucesso'))
-    <div class="alerta alerta--sucesso" role="status">{{ session('sucesso') }}</div>
-@endif
+@foreach (['sucesso', 'success'] as $chave)
+    @if (session($chave))
+        <div class="alerta alerta--sucesso" role="status">{{ session($chave) }}</div>
+    @endif
+@endforeach
 
-@if(session('erro'))
-    <div class="alerta alerta--erro" role="alert">{{ session('erro') }}</div>
-@endif
+@foreach (['erro', 'error'] as $chave)
+    @if (session($chave))
+        <div class="alerta alerta--erro" role="alert">{{ session($chave) }}</div>
+    @endif
+@endforeach

@@ -1,9 +1,9 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Meu perfil')
 
 @section('content')
-    <div class="cartao cartao--estreito cartao--form"">
+    <div class="cartao cartao--estreito cartao--form">
         <h2>Meu perfil</h2>
 
         <p class="texto-suave">

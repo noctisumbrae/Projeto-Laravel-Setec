@@ -29,7 +29,24 @@ class EdicaoRequest extends FormRequest
             'data_inicio' => ['required', 'date'],
             'data_fim' => ['required', 'date', 'after_or_equal:data_inicio'],
             'descricao' => ['nullable', 'string', 'max:5000'],
+
+            // Regras de inscrição usadas pelo módulo do participante (Equipe 2).
+            'valor_inscricao' => ['nullable', 'numeric', 'min:0', 'max:99999.99'],
+            'inscricao_inicio_fatec' => ['nullable', 'date'],
+            'inscricao_fim_fatec' => ['nullable', 'date', 'after_or_equal:inscricao_inicio_fatec'],
+            'inscricoes_externas_habilitadas' => ['nullable', 'boolean'],
+            'inscricao_inicio_externo' => ['nullable', 'required_if:inscricoes_externas_habilitadas,1', 'date'],
+            'inscricao_fim_externo' => ['nullable', 'required_if:inscricoes_externas_habilitadas,1', 'date', 'after_or_equal:inscricao_inicio_externo'],
+            'limite_palestras' => ['nullable', 'integer', 'min:1', 'max:99'],
+            'limite_minicursos' => ['nullable', 'integer', 'min:1', 'max:99'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'inscricoes_externas_habilitadas' => $this->boolean('inscricoes_externas_habilitadas'),
+        ]);
     }
 
     public function withValidator(Validator $validator): void

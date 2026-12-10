@@ -4,18 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Models\Edicao;
 use App\Models\Inscricao;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 /**
- * CONTROLLER - Inscrição do participante na edição (EQUIPE 2).
+ * EQUIPE 2 - Inscrição do participante na edição.
+ *
  * A inscrição nasce "pendente"; a confirmação é feita pela Equipe 3 após o Pix.
  */
 class InscricaoController extends Controller
 {
-    // MINHAS INSCRIÇÕES (histórico de todas as edições)
-    public function index()
+    public function index(): View
     {
         $inscricoes = Inscricao::with('edicao')
             ->withCount('atividades')
@@ -26,13 +28,13 @@ class InscricaoController extends Controller
         return view('inscricoes.index', compact('inscricoes'));
     }
 
-    // TELA DE CONFIRMAÇÃO DA INSCRIÇÃO
-    public function create()
+    public function create(): View|RedirectResponse
     {
         $edicao = Edicao::vigente();
 
         if (! $edicao) {
-            return redirect()->route('home')->with('erro', 'Não há edição com inscrições em andamento.');
+            return redirect()->route('home')
+                ->with('erro', 'Não há edição com inscrições em andamento.');
         }
 
         $existente = $this->inscricaoExistente($edicao);
@@ -46,13 +48,13 @@ class InscricaoController extends Controller
         return view('inscricoes.create', compact('edicao', 'motivo'));
     }
 
-    // SALVAR
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $edicao = Edicao::vigente();
 
         if (! $edicao) {
-            return redirect()->route('home')->with('erro', 'Não há edição com inscrições em andamento.');
+            return redirect()->route('home')
+                ->with('erro', 'Não há edição com inscrições em andamento.');
         }
 
         $existente = $this->inscricaoExistente($edicao);
@@ -67,24 +69,45 @@ class InscricaoController extends Controller
         }
 
         $inscricao = Inscricao::create([
-            'user_id'   => Auth::id(),
+            'user_id' => Auth::id(),
             'edicao_id' => $edicao->id,
-            'status'    => Inscricao::PENDENTE,
+            'status' => Inscricao::PENDENTE,
         ]);
 
-        return redirect()->route('inscricoes.atividades.edit', $inscricao)
+        return redirect()
+            ->route('inscricoes.atividades.edit', $inscricao)
             ->with('sucesso', 'Inscrição criada! Agora escolha as atividades que deseja assistir.');
     }
 
-    // DETALHES / SITUAÇÃO DA INSCRIÇÃO
-    public function show(Inscricao $inscricao)
+    public function show(Inscricao $inscricao): View
     {
         Gate::authorize('view', $inscricao);
 
-        $inscricao->load(['edicao', 'atividades.local']);
+        $inscricao->load(['edicao', 'atividades.local', 'inscricaoAtividades.presenca']);
+
         $atividades = $inscricao->atividades->sortBy('inicio');
 
-        return view('inscricoes.show', compact('inscricao', 'atividades'));
+        $presencas = $inscricao->inscricaoAtividades
+            ->keyBy('atividade_id');
+
+        return view('inscricoes.show', compact('inscricao', 'atividades', 'presencas'));
+    }
+
+    public function cancelar(Inscricao $inscricao): RedirectResponse
+    {
+        Gate::authorize('view', $inscricao);
+
+        if (! $inscricao->editavel()) {
+            return redirect()
+                ->route('inscricoes.show', $inscricao)
+                ->with('erro', 'Somente inscrições pendentes podem ser canceladas.');
+        }
+
+        $inscricao->update(['status' => Inscricao::CANCELADA]);
+
+        return redirect()
+            ->route('inscricoes.index')
+            ->with('sucesso', 'Inscrição cancelada.');
     }
 
     private function inscricaoExistente(Edicao $edicao): ?Inscricao

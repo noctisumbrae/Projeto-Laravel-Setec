@@ -2,29 +2,44 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
- * MODEL PROVISÓRIO - pertence à EQUIPE 1 (Administração).
- * A Equipe 2 só LÊ esta tabela. Os métodos de período de inscrição ficam aqui
- * porque são regras da própria edição; a Equipe 1 pode mantê-los ao assumir o model.
+ * Edição da Semana de Tecnologia.
+ *
+ * A coluna "status" define o ciclo de vida (planejada → ativa → encerrada).
+ * Os métodos de período de inscrição pertencem às regras da própria edição e
+ * são usados pelo módulo de inscrições (Equipe 2).
  */
 class Edicao extends Model
 {
+    public const PLANEJADA = 'planejada';
+    public const ATIVA     = 'ativa';
+    public const ENCERRADA = 'encerrada';
+
+    public const STATUS = [
+        self::PLANEJADA,
+        self::ATIVA,
+        self::ENCERRADA,
+    ];
+
     protected $table = 'edicoes';
 
     protected $fillable = [
-        'nome', 'ano', 'descricao', 'data_inicio', 'data_fim', 'ativa', 'valor_inscricao',
+        'nome', 'ano', 'descricao', 'data_inicio', 'data_fim', 'status',
+        'valor_inscricao',
         'inscricao_inicio_fatec', 'inscricao_fim_fatec',
-        'inscricoes_externas_habilitadas', 'inscricao_inicio_externo', 'inscricao_fim_externo',
+        'inscricoes_externas_habilitadas',
+        'inscricao_inicio_externo', 'inscricao_fim_externo',
         'limite_palestras', 'limite_minicursos',
     ];
 
     protected $casts = [
         'data_inicio' => 'date',
         'data_fim' => 'date',
-        'ativa' => 'boolean',
         'valor_inscricao' => 'decimal:2',
         'inscricao_inicio_fatec' => 'date',
         'inscricao_fim_fatec' => 'date',
@@ -45,17 +60,32 @@ class Edicao extends Model
         return $this->hasMany(Inscricao::class);
     }
 
-    // ---------- Consultas ----------
+    // ---------- Estado ----------
+
+    public function estaAtiva(): bool
+    {
+        return $this->status === self::ATIVA;
+    }
+
+    public function estaEncerrada(): bool
+    {
+        return $this->status === self::ENCERRADA;
+    }
+
+    public function scopeAtiva(Builder $query): Builder
+    {
+        return $query->where('status', self::ATIVA);
+    }
 
     /** Edição vigente = a edição ativa mais recente. */
     public static function vigente(): ?self
     {
-        return static::where('ativa', true)->orderByDesc('ano')->first();
+        return static::ativa()->orderByDesc('ano')->first();
     }
 
     // ---------- Regras de período de inscrição ----------
 
-    /** @return array{0: ?\Illuminate\Support\Carbon, 1: ?\Illuminate\Support\Carbon} */
+    /** @return array{0: ?Carbon, 1: ?Carbon} */
     public function periodoPara(string $tipoParticipante): array
     {
         if ($tipoParticipante === User::TIPO_ALUNO) {
@@ -80,7 +110,7 @@ class Edicao extends Model
         return today()->between($inicio, $fim);
     }
 
-    /** Mensagem explicando por que as inscrições estão fechadas (null se estiverem abertas). */
+    /** Explica por que as inscrições estão fechadas (null se estiverem abertas). */
     public function motivoInscricaoFechada(string $tipoParticipante): ?string
     {
         if ($this->inscricoesAbertasPara($tipoParticipante)) {

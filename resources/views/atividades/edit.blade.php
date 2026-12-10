@@ -3,7 +3,6 @@
 @section('title', 'Editar atividade')
 
 @section('content')
-<main class="container">
     <h1>Editar atividade</h1>
 
     @if ($errors->any())
@@ -63,5 +62,4 @@
         <button type="submit">Salvar alterações</button>
         <a href="{{ route('atividades.index') }}">Voltar</a>
     </form>
-</main>
 @endsection

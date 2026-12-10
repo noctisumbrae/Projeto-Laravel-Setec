@@ -1,79 +1,64 @@
-# Sistema de Gestão da Semana de Tecnologia
+# Sistema de Gestão da Semana de Tecnologia — Fatec Presidente Prudente
 
-Projeto colaborativo desenvolvido na disciplina de **Programação Web** do curso de **Análise e Desenvolvimento de Sistemas da Fatec Presidente Prudente**.
+Aplicação web desenvolvida em **Laravel 12** para apoiar a organização da Semana de Tecnologia da Fatec Presidente Prudente. O projeto integra os módulos produzidos pelas equipes da turma de **Análise e Desenvolvimento de Sistemas**, cobrindo desde o cadastro de participantes até a emissão de certificados e o controle de presença por QR Code.
 
-A aplicação será desenvolvida em **Laravel** e terá como objetivo apoiar a gestão da Semana de Tecnologia, integrando os módulos implementados pelas equipes da turma.
-
-> Este repositório contém apenas a estrutura inicial compartilhada. As entidades, regras de negócio, migrations, controllers e funcionalidades específicas serão adicionadas pelas equipes conforme a modelagem e as definições coletivas do projeto.
-
-## Tecnologias e requisitos
-
-- PHP 8.2 ou superior
-- Composer
-- MySQL ou MariaDB
-- Laravel 12
-- Git
-- Node.js e npm apenas quando for necessário trabalhar com os assets do Vite
-
-## Estrutura adotada
-
-O projeto segue a organização MVC padrão do Laravel trabalhada em aula.
-
-```text
-app/
-├── Http/Controllers/     Controllers da aplicação
-├── Models/               Models Eloquent
-└── Providers/
-
-database/
-├── factories/
-├── migrations/           Estrutura versionada do banco de dados
-└── seeders/
-
-resources/
-├── css/
-├── js/
-└── views/                Views Blade
-
-routes/
-├── console.php
-└── web.php               Rotas das páginas web
-```
-
-A estrutura inicial possui apenas um exemplo mínimo de composição de views Blade:
-
-```text
-resources/views/layouts/app.blade.php
-resources/views/home.blade.php
-```
-
-As novas telas devem seguir o mesmo princípio de organização, evitando colocar regras de negócio diretamente nas views.
+> Módulo em destaque nesta branch: **Equipe 4 — presenças e check-in por QR Code**, com painel administrativo, geração de QR Codes offline e exportação CSV.
 
 ---
 
-# Configuração do projeto
+## Sumário
 
-## 1. Clonar o repositório
+- [Funcionalidades](#funcionalidades)
+- [Tecnologias e requisitos](#tecnologias-e-requisitos)
+- [Configuração do projeto](#configuração-do-projeto)
+- [Dados de demonstração](#dados-de-demonstração)
+- [Check-in por QR Code (Equipe 4)](#check-in-por-qr-code-equipe-4)
+- [Testes](#testes)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Fluxo de branches](#fluxo-de-branches)
+- [Solução de problemas](#solução-de-problemas)
 
-No GitHub, abra o repositório, clique em **Code**, copie a URL HTTPS e execute:
+---
+
+## Funcionalidades
+
+| Módulo | Principais recursos |
+| --- | --- |
+| **Participantes e inscrições** | Cadastro com CPF, login, recuperação de senha, inscrição na edição vigente, escolha de palestras/minicursos com validação de conflito de horário, limite por tipo e vagas. |
+| **Edições, locais e atividades** | CRUD administrativo de edições (planejada/ativa/encerrada), locais (sala/laboratório/auditório), atividades e palestrantes. |
+| **Presenças e QR Code** | Check-in do participante por link/QR Code, painel administrativo por atividade, marcação manual, exportação CSV e regeneração de token. |
+| **Certificados** | Histórico do participante, emissão com carga horária válida (somente presenças confirmadas), download em PDF e validação pública por código. |
+| **Relatórios** | Inscrições, atividades, presenças, carga horária, certificados e ocupação, com filtros e exportação CSV. |
+
+---
+
+## Tecnologias e requisitos
+
+- PHP **8.2+** (testado com PHP 8.5)
+- Composer 2
+- MySQL/MariaDB **ou** SQLite (para demonstração rápida)
+- Laravel 12
+- Git
+- Node.js/npm apenas se for necessário trabalhar com assets do Vite
+
+Dependências relevantes já incluídas no `composer.json`:
+
+- `barryvdh/laravel-dompdf` — geração dos certificados em PDF;
+- `bacon/bacon-qr-code` — geração dos QR Codes em SVG, sem depender de serviços externos.
+
+---
+
+## Configuração do projeto
+
+### 1. Clonar e instalar dependências
 
 ```bash
 git clone <URL_DO_REPOSITORIO>
-```
-
-Entre na pasta clonada:
-
-```bash
-cd <NOME_DA_PASTA_DO_REPOSITORIO>
-```
-
-## 2. Instalar as dependências PHP
-
-```bash
+cd <NOME_DA_PASTA>
 composer install
 ```
 
-## 3. Criar o arquivo de ambiente
+### 2. Criar o arquivo de ambiente
 
 No Windows (Prompt de Comando):
 
@@ -87,21 +72,15 @@ No PowerShell, Linux ou macOS:
 cp .env.example .env
 ```
 
-Depois gere a chave da aplicação:
+Gere a chave da aplicação:
 
 ```bash
 php artisan key:generate
 ```
 
-## 4. Configurar o banco de dados
+### 3. Configurar o banco de dados
 
-Crie no MySQL/MariaDB um banco chamado:
-
-```text
-semana_tecnologia
-```
-
-O `.env.example` já utiliza esta configuração como base:
+O `.env.example` já vem preparado para MySQL/MariaDB:
 
 ```env
 DB_CONNECTION=mysql
@@ -112,31 +91,50 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Cada integrante deve ajustar `DB_USERNAME` e `DB_PASSWORD` no seu próprio `.env`, conforme o ambiente local.
+Crie o banco `semana_tecnologia` e ajuste usuário/senha conforme o ambiente local.
 
-**Nunca envie o arquivo `.env` para o GitHub.**
+**Alternativa com SQLite** (útil para demonstrações e testes):
 
-## 5. Executar as migrations
-
-```bash
-php artisan migrate
+```env
+DB_CONNECTION=sqlite
+DB_DATABASE=database/database.sqlite
 ```
 
-## 6. Iniciar a aplicação
+Crie o arquivo do banco:
+
+```bash
+# PowerShell
+New-Item -ItemType File -Force database/database.sqlite
+
+# Linux/macOS
+touch database/database.sqlite
+```
+
+> **Nunca envie o arquivo `.env` para o GitHub.** O `database/database.sqlite` também está no `.gitignore`.
+
+### 4. Executar migrations e dados de demonstração
+
+```bash
+php artisan migrate --seed
+```
+
+Para recriar tudo do zero:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+### 5. Iniciar a aplicação
 
 ```bash
 php artisan serve
 ```
 
-Acesse no navegador:
+Acesse: <http://127.0.0.1:8000>
 
-```text
-http://127.0.0.1:8000
-```
+### 6. Assets front-end (opcional)
 
-### Assets front-end
-
-O projeto mantém a estrutura padrão do Vite do Laravel. Quando houver necessidade de trabalhar com CSS/JavaScript processado pelo Vite:
+O layout principal usa `public/css/sistema.css`, servido diretamente, sem necessidade de build. O Vite permanece disponível para necessidades futuras:
 
 ```bash
 npm install
@@ -145,9 +143,133 @@ npm run dev
 
 ---
 
-# Fluxo de branches da turma
+## Dados de demonstração
 
-O desenvolvimento seguirá o fluxo:
+O `DatabaseSeeder` executa o `Equipe2DemoSeeder`, que cria a edição 2026, locais, atividades e usuários de teste. Senha de todos os usuários de demonstração: **`senha1234`**.
+
+| Perfil | E-mail | Observação |
+| --- | --- | --- |
+| Administrador | `admin@fatec.test` | Acesso aos módulos administrativos, presenças/QR Code e relatórios. |
+| Aluno da Fatec | `aluno@fatec.test` | Pode criar inscrição e escolher atividades. |
+| Público externo | `externo@teste.test` | Inscrição habilitada para externos na edição demo. |
+| Participante confirmado | `ocupante@teste.test` | Já possui vaga confirmada na atividade de vaga única (mesa-redonda), útil para testar o check-in. |
+
+> As senhas são armazenadas com hash pelo cast `hashed` do model `User`.
+
+---
+
+## Check-in por QR Code (Equipe 4)
+
+### Como funciona
+
+1. Cada atividade possui um `qr_token` único (migration `add_qr_token_to_atividades_table`).
+2. O administrador abre **Presenças/QR** no menu e escolhe a atividade.
+3. A tela de QR Code exibe o SVG e o link de check-in, que pode ser impresso.
+4. O participante escaneia o código, autentica-se e confirma a presença.
+5. O registro é gravado em `presencas`, vinculado à linha confirmada de `inscricao_atividade`.
+
+### Regras aplicadas
+
+- O check-in exige **login** e **vaga confirmada** na atividade (`inscricao_atividade.status = confirmada`).
+- A presença só pode ser registrada dentro da janela da atividade:
+  - abre **1 hora antes** do início;
+  - fecha **2 horas após** o término.
+- Cada vínculo `inscricao_atividade` possui **no máximo uma** presença (índice único).
+- Regenerar o token invalida imediatamente todos os QR Codes impressos anteriormente.
+- O administrador também pode marcar/desmarcar presença manualmente na lista da atividade.
+
+### Ajuste para demonstrações
+
+Para ignorar a janela de horário durante uma apresentação local, configure no `.env`:
+
+```env
+PRESENCA_SEM_JANELA=true
+```
+
+E limpe o cache de configuração:
+
+```bash
+php artisan config:clear
+```
+
+### Rotas principais
+
+| Rota | Descrição |
+| --- | --- |
+| `GET /presenca/{token}` | Tela de check-in do participante. |
+| `POST /presenca/{token}` | Confirma a presença. |
+| `GET /minhas-presencas` | Histórico de presenças do participante. |
+| `GET /admin/presencas` | Painel administrativo por edição. |
+| `GET /admin/presencas/{atividade}` | Lista de confirmados e marcação manual. |
+| `GET /admin/presencas/{atividade}/qrcode` | QR Code e link de check-in. |
+| `POST /admin/presencas/{atividade}/qrcode/regenerar` | Gera novo token. |
+| `GET /admin/presencas/{atividade}/csv` | Exporta a lista em CSV. |
+
+---
+
+## Testes
+
+A suíte cobre o fluxo de certificados, inscrições, navegação geral e o módulo de presenças/QR Code:
+
+```bash
+php artisan test
+```
+
+Testes do módulo Equipe 4:
+
+```bash
+php artisan test --filter=PresencaQrCodeTest
+```
+
+Os testes usam SQLite em memória, conforme `phpunit.xml`, e não alteram o banco local.
+
+---
+
+## Estrutura do projeto
+
+```text
+app/
+├── Http/
+│   ├── Controllers/
+│   │   ├── Admin/PresencaAdminController.php   # Equipe 4 - painel
+│   │   ├── PresencaController.php              # Equipe 4 - check-in
+│   │   ├── InscricaoController.php             # Equipe 2
+│   │   ├── InscricaoAtividadeController.php    # Equipe 2
+│   │   └── ...
+│   ├── Middleware/SomenteAdministrador.php
+│   └── Requests/                               # Validações por entidade
+├── Models/
+│   ├── Atividade.php  Edicao.php  Local.php
+│   ├── Inscricao.php  InscricaoAtividade.php  Presenca.php
+│   └── Speaker.php  User.php
+├── Policies/InscricaoPolicy.php
+└── Services/
+    ├── CalculadoraCargaHoraria.php
+    └── QrCodeService.php                       # Equipe 4
+
+database/
+├── migrations/                                 # Estrutura versionada
+└── seeders/
+    ├── DatabaseSeeder.php
+    ├── Equipe2DemoSeeder.php
+    └── CertificadosTesteSeeder.php
+
+public/css/sistema.css                          # Estilos do projeto
+
+resources/views/
+├── layouts/app.blade.php
+├── admin/presencas/                            # Equipe 4
+├── presencas/                                  # Equipe 4
+├── inscricoes/  atividades/  locais/  edicoes/
+├── certificados/  relatorios/  auth/ ...
+└── partials/
+
+routes/web.php                                  # Rotas integradas
+```
+
+---
+
+## Fluxo de branches
 
 ```text
 branch pessoal
@@ -159,276 +281,78 @@ branch da equipe
       main
 ```
 
-Branches compartilhadas do projeto:
+Branches compartilhadas: `main`, `develop`, `equipe-1` … `equipe-6`.
 
-```text
-main
-develop
-equipe-1
-equipe-2
-equipe-3
-equipe-4
-equipe-5
-equipe-6
-```
-
-A `main` representa a versão estável do projeto.
-
-A `develop` concentra a integração dos módulos antes de uma versão chegar à `main`.
-
-Cada `equipe-X` concentra o código já revisado pelos integrantes daquela equipe.
-
-## Criando sua branch pessoal
-
-**A branch pessoal deve ser criada a partir da branch da sua própria equipe.**
-
-Exemplo para um integrante da Equipe 1.
-
-Primeiro atualize as referências do repositório:
+Crie sua branch pessoal **a partir da branch da sua equipe**:
 
 ```bash
 git fetch origin
+git switch equipe-4
+git pull origin equipe-4
+git switch -c equipe-4/seu-nome
 ```
 
-Entre na branch da sua equipe:
+Prefixos sugeridos para commits: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`.
 
-```bash
-git switch equipe-1
-```
+Antes de abrir um Pull Request, confirme que:
 
-Atualize a branch local:
-
-```bash
-git pull origin equipe-1
-```
-
-Agora crie sua branch pessoal:
-
-```bash
-git switch -c equipe-1/seu-nome
-```
-
-Exemplo:
-
-```bash
-git switch -c equipe-1/joao-silva
-```
-
-Publique a branch no GitHub:
-
-```bash
-git push -u origin equipe-1/joao-silva
-```
-
-Para integrantes das outras equipes, altere apenas o número e o nome:
-
-```text
-equipe-2/maria-souza
-equipe-3/pedro-santos
-equipe-4/ana-silva
-equipe-5/carlos-lima
-equipe-6/lucas-oliveira
-```
-
-### Regra importante
-
-Não crie sua branch pessoal diretamente a partir de `main` ou `develop`.
-
-```text
-Correto:
-
-equipe-1 → equipe-1/joao-silva
-
-Incorreto:
-
-main    → equipe-1/joao-silva
-develop → equipe-1/joao-silva
-```
+- o projeto inicia sem erros (`php artisan serve`);
+- `php artisan migrate:fresh --seed` executa com sucesso;
+- `php artisan test` passa;
+- `.env` e bancos locais não foram incluídos no commit;
+- as alterações pertencem ao escopo da sua equipe.
 
 ---
 
-# Trabalhando na sua branch
+## Solução de problemas
 
-Antes de começar uma tarefa, confirme em qual branch você está:
+### Erro `Please provide a valid cache path`
 
-```bash
-git branch
-```
-
-Depois de alterar os arquivos:
+As pastas de storage não existem. Crie a estrutura:
 
 ```bash
-git status
-git add .
-git commit -m "feat: descricao da alteracao"
-git push
+mkdir -p storage/framework/{cache/data,sessions,testing,views} storage/logs
 ```
 
-Sugestão de prefixos de commits:
+No PowerShell:
 
-```text
-feat: nova funcionalidade
-fix: correção de problema
-refactor: reorganização de código sem mudar comportamento
-test: criação ou alteração de testes
-docs: alteração de documentação
-chore: configuração ou manutenção do projeto
+```powershell
+New-Item -ItemType Directory -Force storage/framework/cache/data, storage/framework/sessions, storage/framework/testing, storage/framework/views, storage/logs
 ```
 
-Faça commits pequenos e relacionados a uma única alteração sempre que possível.
+Depois execute `php artisan optimize:clear`.
 
----
+### Erro de tabela inexistente
 
-# Atualizando sua branch com mudanças da equipe
-
-Se outros integrantes já tiveram alterações integradas na branch da equipe, atualize sua branch antes de continuar trabalhando.
-
-Exemplo para a Equipe 1:
+Execute as migrations:
 
 ```bash
-git fetch origin
-git switch equipe-1/joao-silva
-git merge origin/equipe-1
+php artisan migrate:fresh --seed
 ```
 
-Se houver conflitos, resolva-os localmente, teste o projeto e só depois faça o commit e o push.
-
----
-
-# Pull Requests
-
-## Branch pessoal → branch da equipe
-
-Quando sua tarefa estiver pronta, envie sua branch:
+### Alterações no `.env` não surtem efeito
 
 ```bash
-git push
+php artisan config:clear
+php artisan cache:clear
+php artisan view:clear
 ```
 
-No GitHub, abra um Pull Request usando:
+### QR Code não abre no celular
 
-```text
-base:    equipe-X
-compare: equipe-X/seu-nome
+O link gerado usa o `APP_URL`. Para testar em outro dispositivo na mesma rede, ajuste:
+
+```env
+APP_URL=http://IP_DA_MAQUINA:8000
 ```
 
-Exemplo:
-
-```text
-base:    equipe-1
-compare: equipe-1/joao-silva
-```
-
-Descreva o que foi desenvolvido e solicite manualmente um **review** conforme a organização definida pela turma.
-
-Não abra Pull Request da branch pessoal diretamente para `develop` ou `main`.
-
-## Branch da equipe → develop
-
-Quando um conjunto de funcionalidades do módulo estiver revisado e integrado na branch da equipe:
-
-```text
-equipe-X → develop
-```
-
-Esse Pull Request representa uma integração entre módulos e deve ser acompanhado pela **Equipe 6**.
-
-## develop → main
-
-A entrada na `main` ocorre somente por Pull Request:
-
-```text
-develop → main
-```
-
-A `main` deve permanecer como a versão estável do sistema.
-
----
-
-# Antes de abrir um Pull Request
-
-Confirme que:
-
-- o projeto inicia sem erros;
-- as migrations executam corretamente;
-- você não enviou `.env`, senhas ou dados locais;
-- sua branch está atualizada com a branch da equipe;
-- não existem arquivos temporários ou desnecessários no commit;
-- as alterações pertencem à responsabilidade da sua equipe;
-- o código segue a organização padrão do Laravel usada no projeto.
-
----
-
-# Padrão de organização Laravel
-
-Ao criar novas funcionalidades, mantenha as convenções do framework.
-
-Exemplo para uma entidade `Palestra`:
-
-```text
-Model
-app/Models/Palestra.php
-
-Controller
-app/Http/Controllers/PalestraController.php
-
-Views
-resources/views/palestras/
-
-Migration
-database/migrations/..._create_palestras_table.php
-
-Rotas
-routes/web.php
-```
-
-Convenções gerais:
-
-```text
-Models       → singular e PascalCase
-               Palestra, Participante, Inscricao
-
-Controllers  → NomeController
-               PalestraController
-
-Views/URLs   → plural e minúsculo
-               palestras, participantes, inscricoes
-
-Tabelas      → plural e snake_case
-               palestras, participantes, inscricoes
-```
-
-Antes de criar tabelas, relacionamentos ou estruturas compartilhadas que afetem outras equipes, alinhe a alteração para evitar migrations e contratos incompatíveis entre os módulos.
-
----
-
-# Comandos úteis
+E inicie o servidor aceitando conexões externas:
 
 ```bash
-# Ver branch atual
-git branch
-
-# Ver alterações locais
-git status
-
-# Atualizar referências remotas
-git fetch origin
-
-# Listar rotas Laravel
-php artisan route:list
-
-# Executar migrations
-php artisan migrate
-
-# Desfazer o último lote de migrations
-php artisan migrate:rollback
-
-# Executar testes
-php artisan test
-
-# Limpar caches de desenvolvimento
-php artisan optimize:clear
+php artisan serve --host=0.0.0.0 --port=8000
 ```
+
+---
 
 ## Licença
 

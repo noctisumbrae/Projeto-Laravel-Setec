@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-<main class="container">
     <h1>Cadastrar atividade</h1>
 
     @if ($errors->any())
@@ -63,5 +62,4 @@
         <button type="submit">Cadastrar atividade</button>
         <a href="{{ route('atividades.index') }}">Voltar</a>
     </form>
-</main>
 @endsection

@@ -25,7 +25,7 @@ class Equipe2DemoSeeder extends Seeder
             'descricao'       => 'Palestras e minicursos sobre desenvolvimento, dados, inteligência artificial e carreira em TI.',
             'data_inicio'     => today()->addDays(30),
             'data_fim'        => today()->addDays(32),
-            'ativa'           => true,
+            'status'          => Edicao::ATIVA,
             'valor_inscricao' => 30.00,
             'inscricao_inicio_fatec' => today()->subDays(3),
             'inscricao_fim_fatec'    => today()->addDays(20),
@@ -37,9 +37,9 @@ class Equipe2DemoSeeder extends Seeder
             'limite_minicursos' => 2,
         ]);
 
-        $auditorio = Local::firstOrCreate(['nome' => 'Auditório'], ['capacidade' => 150]);
-        $lab1      = Local::firstOrCreate(['nome' => 'Laboratório 1'], ['capacidade' => 30]);
-        $lab2      = Local::firstOrCreate(['nome' => 'Laboratório 2'], ['capacidade' => 30]);
+        $auditorio = Local::firstOrCreate(['nome' => 'Auditório'], ['tipo' => 'auditorio', 'capacidade' => 150]);
+        $lab1      = Local::firstOrCreate(['nome' => 'Laboratório 1'], ['tipo' => 'laboratorio', 'capacidade' => 30]);
+        $lab2      = Local::firstOrCreate(['nome' => 'Laboratório 2'], ['tipo' => 'laboratorio', 'capacidade' => 30]);
 
         $dia1 = today()->addDays(30);
         $dia2 = today()->addDays(31);
