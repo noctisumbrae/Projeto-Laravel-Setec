@@ -7,6 +7,7 @@
     <title>@yield('title', 'Semana de Tecnologia')</title>
     @yield('head')
     <link rel="stylesheet" href="{{ asset('css/estilo.css') }}">
+    @stack('styles')
 </head>
 <body>
     <header class="cabecalho">
@@ -41,5 +42,6 @@
     <main>
         @yield('content')
     </main>
+    @stack('scripts')
 </body>
 </html>

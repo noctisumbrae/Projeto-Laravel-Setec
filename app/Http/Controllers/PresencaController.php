@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Atividade;
 use App\Models\Presenca;
 use App\Models\Inscricao;
+use App\Models\User;
 use App\Services\PresencaQrCodeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -60,6 +61,31 @@ class PresencaController extends Controller
                 ->with('error', 'Este QR Code expirou. Solicite o código atualizado para registrar presença.');
         }
 
+        return $this->registrarPresencaQr($request, $atividade, $user);
+    }
+
+    public function registrarParticipantePorQr(
+        Request $request,
+        Atividade $atividade,
+        PresencaQrCodeService $qrCodeService
+    ) {
+        abort_unless($request->user()?->ehAdmin(), 403);
+
+        $dados = $request->validate([
+            'token' => ['required', 'string', 'max:160'],
+        ]);
+        $participanteId = $qrCodeService->participantIdFromToken($atividade, $dados['token']);
+        $participante = $participanteId ? User::find($participanteId) : null;
+
+        if (! $participante) {
+            return back()->with('error', 'QR Code inválido ou expirado. Peça ao aluno para atualizar o código.');
+        }
+
+        return $this->registrarPresencaQr($request, $atividade, $participante);
+    }
+
+    private function registrarPresencaQr(Request $request, Atividade $atividade, User $participante)
+    {
         $agora = Carbon::now();
         if ($atividade->presenca_inicio && $agora->lt($atividade->presenca_inicio)) {
             return back()->with('error', 'O registro de presença ainda não foi liberado.');
@@ -68,32 +94,27 @@ class PresencaController extends Controller
             return back()->with('error', 'O período para registro de presença já encerrou.');
         }
 
-        $inscricao = Inscricao::where('user_id', $user->id)
+        $inscricao = Inscricao::where('user_id', $participante->id)
             ->where('edicao_id', $atividade->edicao_id)
             ->where('status', Inscricao::CONFIRMADA)
+            ->whereHas('atividades', function ($query) use ($atividade) {
+                $query->where('atividades.id', $atividade->id)
+                    ->where('inscricao_atividade.status', Inscricao::ATIVIDADE_CONFIRMADA);
+            })
             ->first();
 
         if (! $inscricao) {
-            return back()->with('error', 'Você precisa ter uma inscrição confirmada nesta edição.');
+            return back()->with('error', 'O aluno precisa ter inscrição confirmada nesta atividade.');
         }
 
-        $atividadeConfirmada = $inscricao->atividades()
-            ->where('atividades.id', $atividade->id)
-            ->wherePivot('status', Inscricao::ATIVIDADE_CONFIRMADA)
-            ->exists();
-
-        if (! $atividadeConfirmada) {
-            return back()->with('error', 'Você não está confirmado nesta atividade.');
-        }
-
-        if (Presenca::where('atividade_id', $atividade->id)->where('user_id', $user->id)->exists()) {
-            return back()->with('error', 'Sua presença já foi registrada nesta atividade.');
+        if (Presenca::where('atividade_id', $atividade->id)->where('user_id', $participante->id)->exists()) {
+            return back()->with('error', 'A presença deste aluno já foi registrada nesta atividade.');
         }
 
         Presenca::create([
             'inscricao_id' => $inscricao->id,
             'atividade_id' => $atividade->id,
-            'user_id' => $user->id,
+            'user_id' => $participante->id,
             'registrada_em' => now(),
             'tipo' => 'qr',
             'ip_address' => $request->ip(),

@@ -11,6 +11,16 @@ class AtividadeTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_formulario_de_atividade_disponibiliza_os_tres_turnos(): void
+    {
+        $this->get(route('atividades.create'))
+            ->assertOk()
+            ->assertSee('Nenhuma edição anual cadastrada.')
+            ->assertSee('<option value="manha"', false)
+            ->assertSee('<option value="tarde"', false)
+            ->assertSee('<option value="noite"', false);
+    }
+
     public function test_admin_form_data_creates_an_activity_with_its_edition_and_schedule(): void
     {
         $edicao = Edicao::create([
@@ -32,6 +42,7 @@ class AtividadeTest extends TestCase
             'titulo' => 'Palestra de teste',
             'descricao' => 'Descrição da atividade.',
             'tipo' => 'palestra',
+            'turno' => 'manha',
             'responsavel' => 'Responsável',
             'data' => '2027-11-23',
             'horario' => '09:30',
@@ -48,6 +59,7 @@ class AtividadeTest extends TestCase
             'edicao_id' => $edicao->id,
             'local_id' => $local->id,
             'titulo' => 'Palestra de teste',
+            'turno' => 'manha',
             'inicio' => '2027-11-23 09:30:00',
             'duracao_minutos' => 90,
             'presenca_inicio' => '2027-11-23 09:30:00',

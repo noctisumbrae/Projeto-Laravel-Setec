@@ -239,6 +239,99 @@ class PresencaTest extends TestCase
         $this->assertFalse($service->isValid($atividade, $tokenAtual, $instante->copy()->addSeconds(60)));
     }
 
+    public function test_qr_individual_identifica_o_aluno_e_expira_em_60_segundos(): void
+    {
+        [$atividade, $participante] = $this->criarCenario();
+        $outroParticipante = User::factory()->create(['perfil' => User::PERFIL_PARTICIPANTE]);
+        $service = app(PresencaQrCodeService::class);
+        $instante = Carbon::parse('2026-12-10 12:00:00');
+        $token = $service->tokenForParticipant($atividade, $participante, $instante);
+        $tokenDoOutro = $service->tokenForParticipant($atividade, $outroParticipante, $instante);
+
+        $this->assertNotSame($token, $tokenDoOutro);
+        $this->assertSame(
+            $participante->id,
+            $service->participantIdFromToken($atividade, $token, $instante)
+        );
+        $this->assertNull(
+            $service->participantIdFromToken($atividade, $token, $instante->copy()->addSeconds(60))
+        );
+    }
+
+    public function test_aluno_confirmado_acessa_seu_qr_individual(): void
+    {
+        [$atividade, $participante] = $this->criarCenario();
+
+        $this->actingAs($participante)
+            ->get(route('atividades.show', $atividade))
+            ->assertOk()
+            ->assertSee(route('presencas.qr.participante', $atividade), false);
+
+        $this->actingAs($participante)
+            ->get(route('presencas.qr.participante', $atividade))
+            ->assertOk()
+            ->assertSee('Meu QR de presença')
+            ->assertSee('atualiza automaticamente a cada 60 segundos');
+    }
+
+    public function test_aluno_nao_confirmado_na_atividade_nao_acessa_qr_individual(): void
+    {
+        [$atividade, $participante, $inscricao] = $this->criarCenario();
+        $inscricao->atividades()->updateExistingPivot($atividade->id, [
+            'status' => Inscricao::ATIVIDADE_SELECIONADA,
+        ]);
+
+        $this->actingAs($participante)
+            ->get(route('presencas.qr.participante', $atividade))
+            ->assertForbidden();
+    }
+
+    public function test_admin_registra_presenca_com_qr_individual_do_aluno(): void
+    {
+        [$atividade, $participante] = $this->criarCenario();
+        $admin = User::factory()->create(['perfil' => User::PERFIL_ADMIN]);
+        $token = app(PresencaQrCodeService::class)->tokenForParticipant($atividade, $participante);
+
+        $this->actingAs($admin)
+            ->post(route('presencas.qr.registrar-participante', $atividade), ['token' => $token])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('presencas', [
+            'atividade_id' => $atividade->id,
+            'user_id' => $participante->id,
+            'tipo' => 'qr',
+        ]);
+    }
+
+    public function test_tela_de_presencas_exibe_leitor_de_qr_para_admin(): void
+    {
+        [$atividade] = $this->criarCenario();
+        $admin = User::factory()->create(['perfil' => User::PERFIL_ADMIN]);
+
+        $this->actingAs($admin)
+            ->get(route('presencas.show', $atividade))
+            ->assertOk()
+            ->assertSee('Registrar presença pelo QR individual do aluno')
+            ->assertSee('Ler QR com a câmera')
+            ->assertSee(route('presencas.qr.registrar-participante', $atividade), false);
+    }
+
+    public function test_participante_nao_pode_usar_rota_administrativa_de_leitura_de_qr(): void
+    {
+        [$atividade, $participante] = $this->criarCenario();
+        $token = app(PresencaQrCodeService::class)->tokenForParticipant($atividade, $participante);
+
+        $this->actingAs($participante)
+            ->post(route('presencas.qr.registrar-participante', $atividade), ['token' => $token])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('presencas', [
+            'atividade_id' => $atividade->id,
+            'user_id' => $participante->id,
+        ]);
+    }
+
     public function test_regenerar_qr_invalida_o_codigo_anterior(): void
     {
         [$atividade] = $this->criarCenario();

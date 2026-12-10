@@ -2,7 +2,7 @@
 @extends('layouts.app')
 
 @section('content')
-<main class="container">
+<section class="container">
     <h1>Gerenciamento de Atividades</h1>
 
     <p>Palestras e minicursos da SETEC.</p>
@@ -15,11 +15,13 @@
         <p>{{ session('success') }}</p>
     @endif
 
+    <div class="table-scroll">
     <table>
         <thead>
             <tr>
                 <th>Título</th>
                 <th>Tipo</th>
+                <th>Turno</th>
                 <th>Data</th>
                 <th>Horário</th>
                 <th>Local</th>
@@ -32,6 +34,7 @@
                 <tr>
                     <td>{{ $atividade->titulo }}</td>
                     <td>{{ ucfirst($atividade->tipo) }}</td>
+                    <td>{{ $atividade->turno_label }}</td>
                     <td>{{ $atividade->data->format('d/m/Y') }}</td>
                     <td>{{ substr($atividade->horario, 0, 5) }}</td>
                     <td>{{ $atividade->local?->nome ?? 'Não informado' }}</td>
@@ -56,14 +59,15 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6">
+                    <td colspan="7">
                         Nenhuma atividade cadastrada.
                     </td>
                 </tr>
             @endforelse
         </tbody>
     </table>
+    </div>
 
     {{ $atividades->links() }}
-</main>
+</section>
 @endsection

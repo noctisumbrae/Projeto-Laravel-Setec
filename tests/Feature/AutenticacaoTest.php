@@ -24,6 +24,34 @@ class AutenticacaoTest extends TestCase
             ->assertSee(route('participantes.create'));
     }
 
+    public function test_erros_de_cadastro_sao_exibidos_em_portugues_sem_repeticao_no_resumo(): void
+    {
+        $response = $this->from(route('participantes.create'))
+            ->post(route('participantes.store'), [
+                'name' => 'Participante Teste',
+                'email' => 'participante@example.com',
+                'telefone' => '18999990000',
+                'tipo_participante' => User::TIPO_EXTERNO,
+                'cpf' => '12345678900',
+                'password' => 'senha-segura-123',
+                'password_confirmation' => 'senha-diferente',
+            ]);
+
+        $response->assertRedirect(route('participantes.create'))
+            ->assertSessionHasErrors([
+                'cpf' => 'O CPF informado é inválido.',
+                'password' => 'A senha e a confirmação não conferem.',
+            ]);
+
+        $pagina = $this->get(route('participantes.create'))->assertOk();
+        $conteudo = $pagina->getContent();
+
+        $pagina->assertSee('Não foi possível criar sua conta. Confira os campos destacados abaixo.')
+            ->assertDontSee('validation.confirmed');
+        $this->assertSame(1, substr_count($conteudo, 'O CPF informado é inválido.'));
+        $this->assertSame(1, substr_count($conteudo, 'A senha e a confirmação não conferem.'));
+    }
+
     public function test_admin_consegue_entrar_e_e_direcionado_ao_painel(): void
     {
         $admin = User::factory()->create([

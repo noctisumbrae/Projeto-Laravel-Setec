@@ -21,7 +21,7 @@
         @csrf
         @method('PUT')
 
-        <label for="edicao_id">Edição:</label>
+        <label for="edicao_id">Edição do evento:</label>
         <select id="edicao_id" name="edicao_id" required>
             @foreach ($edicoes as $edicao)
                 <option value="{{ $edicao->id }}"
@@ -29,6 +29,14 @@
                     {{ $edicao->nome }} ({{ $edicao->ano }})
                 </option>
             @endforeach
+        </select>
+
+        <label for="turno">Turno:</label>
+        <select id="turno" name="turno" required>
+            <option value="">Selecione manhã, tarde ou noite</option>
+            <option value="manha" @selected(old('turno', $atividade->turno) === 'manha')>Manhã</option>
+            <option value="tarde" @selected(old('turno', $atividade->turno) === 'tarde')>Tarde</option>
+            <option value="noite" @selected(old('turno', $atividade->turno) === 'noite')>Noite</option>
         </select>
 
         <label for="titulo">Título:</label>

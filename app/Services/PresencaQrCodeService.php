@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Atividade;
+use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -24,11 +25,11 @@ class PresencaQrCodeService
         return $token;
     }
 
-    public function url(Atividade $atividade): string
+    public function url(Atividade $atividade, ?CarbonInterface $agora = null): string
     {
         return route('presencas.qr.registrar', [
             'atividade' => $atividade,
-            'token' => $this->token($atividade),
+            'token' => $this->token($atividade, $agora),
         ]);
     }
 
@@ -63,13 +64,59 @@ class PresencaQrCodeService
         return self::INTERVALO_SEGUNDOS - ($timestamp % self::INTERVALO_SEGUNDOS);
     }
 
-    public function svg(Atividade $atividade, int $size = 320): string
+    public function tokenForParticipant(
+        Atividade $atividade,
+        User $participante,
+        ?CarbonInterface $agora = null
+    ): string {
+        $bucket = intdiv(($agora ?? now())->getTimestamp(), self::INTERVALO_SEGUNDOS);
+        $assinatura = $this->assinaturaParticipante($atividade, $participante->id, $bucket);
+
+        return $participante->id.'.'.$bucket.'.'.$assinatura;
+    }
+
+    public function participantIdFromToken(
+        Atividade $atividade,
+        string $token,
+        ?CarbonInterface $agora = null
+    ): ?int {
+        if (! preg_match('/^(\d{1,12})\.(\d{1,12})\.([a-f0-9]{64})$/D', $token, $partes)) {
+            return null;
+        }
+
+        $agora ??= now();
+        $participantId = (int) $partes[1];
+        $bucket = intdiv($agora->getTimestamp(), self::INTERVALO_SEGUNDOS);
+
+        if ($participantId < 1 || (int) $partes[2] !== $bucket) {
+            return null;
+        }
+
+        $assinatura = $this->assinaturaParticipante($atividade, $participantId, $bucket);
+
+        return hash_equals($assinatura, $partes[3]) ? $participantId : null;
+    }
+
+    public function svg(
+        Atividade $atividade,
+        int $size = 320,
+        ?CarbonInterface $agora = null
+    ): string
     {
         return QrCode::format('svg')
             ->size($size)
             ->margin(1)
             ->errorCorrection('H')
-            ->generate($this->url($atividade));
+            ->generate($this->url($atividade, $agora));
+    }
+
+    public function svgForToken(string $token, int $size = 320): string
+    {
+        return QrCode::format('svg')
+            ->size($size)
+            ->margin(1)
+            ->errorCorrection('H')
+            ->generate($token);
     }
 
     public function regenerate(Atividade $atividade): string
@@ -99,5 +146,12 @@ class PresencaQrCodeService
         }
 
         return $key;
+    }
+
+    private function assinaturaParticipante(Atividade $atividade, int $participantId, int $bucket): string
+    {
+        $mensagem = 'participante:'.$atividade->id.':'.$participantId.':'.$bucket.':'.$this->ensureToken($atividade);
+
+        return hash_hmac('sha256', $mensagem, $this->chave());
     }
 }

@@ -2,7 +2,7 @@
 @extends('layouts.app')
 
 @section('content')
-<main class="container">
+<section class="container">
     <h1>Cadastrar Atividade</h1>
 
     <p>Preencha os dados da palestra ou minicurso.</p>
@@ -18,7 +18,7 @@
     <form action="{{ route('atividades.store') }}" method="POST">
         @csrf
 
-        <label for="edicao_id">Edição</label>
+        <label for="edicao_id">Edição do evento</label>
         <select id="edicao_id" name="edicao_id" required>
             <option value="">Selecione uma edição</option>
             @foreach ($edicoes as $edicao)
@@ -26,6 +26,17 @@
                     {{ $edicao->nome }} ({{ $edicao->ano }})
                 </option>
             @endforeach
+        </select>
+        @if ($edicoes->isEmpty())
+            <p>Nenhuma edição anual cadastrada. <a href="{{ route('edicoes.create') }}">Cadastre uma edição do evento</a> antes de criar a atividade.</p>
+        @endif
+
+        <label for="turno">Turno</label>
+        <select id="turno" name="turno" required>
+            <option value="">Selecione manhã, tarde ou noite</option>
+            <option value="manha" @selected(old('turno') === 'manha')>Manhã</option>
+            <option value="tarde" @selected(old('turno') === 'tarde')>Tarde</option>
+            <option value="noite" @selected(old('turno') === 'noite')>Noite</option>
         </select>
 
         <label for="titulo">Título</label>
@@ -87,5 +98,5 @@
             Voltar
         </a>
     </form>
-</main>
+</section>
 @endsection

@@ -6,6 +6,7 @@ use App\Http\Requests\AtividadeRequest;
 use App\Models\Atividade;
 use App\Models\Edicao;
 use App\Models\Local;
+use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -41,9 +42,13 @@ class AtividadeController extends Controller
     
     public function show(Atividade $atividade): View
     {
-        $atividade->load('local');
+        $atividade->load('local', 'edicao');
+        $user = request()->user();
+        $podeGerarQr = $user instanceof User
+            && ! $user->ehAdmin()
+            && $atividade->participanteConfirmado($user);
 
-        return view('atividades.show', compact('atividade'));
+        return view('atividades.show', compact('atividade', 'podeGerarQr'));
     }
 
     public function edit(Atividade $atividade): View

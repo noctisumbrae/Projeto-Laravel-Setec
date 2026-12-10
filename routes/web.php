@@ -60,6 +60,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/presencas/{atividade}/{token}', [PresencaController::class, 'registrarPorQr'])
         ->middleware('throttle:30,1')
         ->name('presencas.qr.registrar');
+    Route::get('/atividades/{atividade}/meu-qrcode', [PresencaQrController::class, 'showParticipante'])
+        ->name('presencas.qr.participante');
 
     Route::get('/admin/presencas', [PresencaController::class, 'index'])
         ->name('presencas.index');
@@ -67,6 +69,9 @@ Route::middleware('auth')->group(function () {
         ->name('presencas.show');
     Route::post('/admin/presencas/atividades/{atividade}/manual', [PresencaController::class, 'registrarManual'])
         ->name('presencas.manual');
+    Route::post('/admin/presencas/atividades/{atividade}/registrar-qr', [PresencaController::class, 'registrarParticipantePorQr'])
+        ->middleware('throttle:30,1')
+        ->name('presencas.qr.registrar-participante');
     Route::get('/admin/presencas/atividades/{atividade}/qrcode', [PresencaQrController::class, 'show'])
         ->name('presencas.qrcode');
     Route::get('/admin/presencas/atividades/{atividade}/exportar', [PresencaController::class, 'exportar'])

@@ -8,7 +8,7 @@
 <h2>QR Code: {{ $atividade->titulo }}</h2>
 <p>Este QR Code muda a cada 60 segundos. Atualize a tela caso ele expire.</p>
 
-<div>{!! $qrcode !!}</div>
+<div class="qr-code">{!! $qrcode !!}</div>
 <p><a href="{{ $url }}">{{ $url }}</a></p>
 
 <form method="POST" action="{{ route('presencas.qrcode.regenerar', $atividade) }}">

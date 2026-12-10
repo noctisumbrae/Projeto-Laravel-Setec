@@ -157,7 +157,9 @@ O link **Esqueci minha senha** envia um link de redefinição ao e-mail cadastra
 
 ### Presença por QR Code
 
-O painel administrativo gera um QR Code dinâmico que muda a cada 60 segundos. O código é assinado pela aplicação, vinculado à atividade e deixa de funcionar ao expirar ou quando o administrador o regenera. Para registrar presença, o aluno precisa estar autenticado e ter inscrição confirmada na atividade; cada aluno pode registrar presença uma única vez por atividade.
+O cadastro de atividades permite definir o turno da atividade: manhã, tarde ou noite. Para presença, cada aluno com inscrição confirmada pode abrir seu QR individual na página da atividade. O código é assinado, vinculado ao aluno e à atividade, muda a cada 60 segundos e só pode ser validado pela equipe administrativa na tela de controle de presenças. A leitura pela câmera requer HTTPS (ou localhost); a tela também permite digitar o código se a câmera não estiver disponível. Cada aluno pode registrar presença uma única vez por atividade.
+
+O QR compartilhado da atividade continua disponível para os casos em que os participantes fazem a leitura pelo próprio celular.
 
 ### Assets front-end
 

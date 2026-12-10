@@ -143,6 +143,27 @@ table {
     overflow: hidden;
 }
 
+.table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.table-scroll table {
+    min-width: 640px;
+}
+
+.qr-code svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.qr-token {
+    display: block;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+}
+
 .container > a {
     display: inline-block;
     background-color: #2563eb;
