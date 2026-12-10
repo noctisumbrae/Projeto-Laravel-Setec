@@ -1,7 +1,12 @@
 @extends('layouts.app')
 
+@section('head')
+<meta http-equiv="refresh" content="{{ $refreshIn }}">
+@endsection
+
 @section('content')
 <h2>QR Code: {{ $atividade->titulo }}</h2>
+<p>Este QR Code muda a cada 60 segundos. Atualize a tela caso ele expire.</p>
 
 <div>{!! $qrcode !!}</div>
 <p><a href="{{ $url }}">{{ $url }}</a></p>

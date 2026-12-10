@@ -14,8 +14,9 @@ class PresencaQrController extends Controller
 
         $url = $service->url($atividade);
         $qrcode = $service->svg($atividade, 320);
+        $refreshIn = $service->secondsUntilRotation() + 1;
 
-        return view('presencas.qrcode', compact('atividade', 'qrcode', 'url'));
+        return view('presencas.qrcode', compact('atividade', 'qrcode', 'url', 'refreshIn'));
     }
 
     public function regenerar(Request $request, Atividade $atividade, PresencaQrCodeService $service)

@@ -57,7 +57,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/perfil', [ParticipanteController::class, 'edit'])->name('perfil.edit');
     Route::put('/perfil', [ParticipanteController::class, 'update'])->name('perfil.update');
 
-    Route::get('/presencas/{token}', [PresencaController::class, 'registrarPorQr'])
+    Route::get('/presencas/{atividade}/{token}', [PresencaController::class, 'registrarPorQr'])
+        ->middleware('throttle:30,1')
         ->name('presencas.qr.registrar');
 
     Route::get('/admin/presencas', [PresencaController::class, 'index'])

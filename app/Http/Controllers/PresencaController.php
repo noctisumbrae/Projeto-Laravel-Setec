@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Atividade;
 use App\Models\Presenca;
 use App\Models\Inscricao;
+use App\Services\PresencaQrCodeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
@@ -43,12 +44,21 @@ class PresencaController extends Controller
         return view('presencas.show', compact('atividade', 'presencas', 'ausentes'));
     }
 
-    public function registrarPorQr(Request $request, string $token)
+    public function registrarPorQr(
+        Request $request,
+        Atividade $atividade,
+        string $token,
+        PresencaQrCodeService $qrCodeService
+    )
     {
-        $atividade = Atividade::where('qr_token', $token)->firstOrFail();
         $user = $request->user();
 
         abort_if(! $user, 403);
+
+        if (! $qrCodeService->isValid($atividade, $token)) {
+            return redirect()->route('home')
+                ->with('error', 'Este QR Code expirou. Solicite o código atualizado para registrar presença.');
+        }
 
         $agora = Carbon::now();
         if ($atividade->presenca_inicio && $agora->lt($atividade->presenca_inicio)) {
@@ -68,6 +78,7 @@ class PresencaController extends Controller
         }
 
         $atividadeConfirmada = $inscricao->atividades()
+            ->where('atividades.id', $atividade->id)
             ->wherePivot('status', Inscricao::ATIVIDADE_CONFIRMADA)
             ->exists();
 

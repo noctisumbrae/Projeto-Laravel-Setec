@@ -155,6 +155,10 @@ App\Models\User::create([
 
 O link **Esqueci minha senha** envia um link de redefinição ao e-mail cadastrado. Em desenvolvimento, com `MAIL_MAILER=log`, o link fica em `storage/logs/laravel.log`. Em produção, configure um serviço de e-mail no `.env`.
 
+### Presença por QR Code
+
+O painel administrativo gera um QR Code dinâmico que muda a cada 60 segundos. O código é assinado pela aplicação, vinculado à atividade e deixa de funcionar ao expirar ou quando o administrador o regenera. Para registrar presença, o aluno precisa estar autenticado e ter inscrição confirmada na atividade; cada aluno pode registrar presença uma única vez por atividade.
+
 ### Assets front-end
 
 O projeto mantém a estrutura padrão do Vite do Laravel. Quando houver necessidade de trabalhar com CSS/JavaScript processado pelo Vite:

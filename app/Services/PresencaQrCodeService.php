@@ -3,11 +3,15 @@
 namespace App\Services;
 
 use App\Models\Atividade;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class PresencaQrCodeService
 {
+    private const INTERVALO_SEGUNDOS = 60;
+
     public function ensureToken(Atividade $atividade): string
     {
         if ($atividade->qr_token) {
@@ -22,7 +26,41 @@ class PresencaQrCodeService
 
     public function url(Atividade $atividade): string
     {
-        return route('presencas.qr.registrar', ['token' => $this->ensureToken($atividade)]);
+        return route('presencas.qr.registrar', [
+            'atividade' => $atividade,
+            'token' => $this->token($atividade),
+        ]);
+    }
+
+    public function token(Atividade $atividade, ?CarbonInterface $agora = null): string
+    {
+        $bucket = intdiv(($agora ?? now())->getTimestamp(), self::INTERVALO_SEGUNDOS);
+        $mensagem = $atividade->id.':'.$bucket.':'.$this->ensureToken($atividade);
+
+        return $bucket.'.'.hash_hmac('sha256', $mensagem, $this->chave());
+    }
+
+    public function isValid(Atividade $atividade, string $token, ?CarbonInterface $agora = null): bool
+    {
+        if (! preg_match('/^(\d{1,12})\.([a-f0-9]{64})$/D', $token, $partes)) {
+            return false;
+        }
+
+        $agora ??= now();
+        $bucket = intdiv($agora->getTimestamp(), self::INTERVALO_SEGUNDOS);
+
+        if ((int) $partes[1] !== $bucket) {
+            return false;
+        }
+
+        return hash_equals($this->token($atividade, $agora), $token);
+    }
+
+    public function secondsUntilRotation(?CarbonInterface $agora = null): int
+    {
+        $timestamp = ($agora ?? now())->getTimestamp();
+
+        return self::INTERVALO_SEGUNDOS - ($timestamp % self::INTERVALO_SEGUNDOS);
     }
 
     public function svg(Atividade $atividade, int $size = 320): string
@@ -40,5 +78,26 @@ class PresencaQrCodeService
         $atividade->update(['qr_token' => $token]);
 
         return $token;
+    }
+
+    private function chave(): string
+    {
+        $key = (string) config('app.key');
+
+        if (str_starts_with($key, 'base64:')) {
+            $decoded = base64_decode(substr($key, 7), true);
+
+            if ($decoded === false) {
+                throw new \RuntimeException('A chave APP_KEY não contém base64 válido.');
+            }
+
+            return $decoded;
+        }
+
+        if ($key === '') {
+            throw new \RuntimeException('APP_KEY precisa estar configurada para assinar os QR Codes.');
+        }
+
+        return $key;
     }
 }

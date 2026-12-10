@@ -8,7 +8,9 @@ use App\Models\Inscricao;
 use App\Models\Local;
 use App\Models\Presenca;
 use App\Models\User;
+use App\Services\PresencaQrCodeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class PresencaTest extends TestCase
@@ -67,9 +69,13 @@ class PresencaTest extends TestCase
     public function test_participante_pode_registrar_presenca_por_qr(): void
     {
         [$atividade, $participante] = $this->criarCenario();
+        $token = app(PresencaQrCodeService::class)->token($atividade);
 
         $response = $this->actingAs($participante)
-            ->get(route('presencas.qr.registrar', ['token' => $atividade->qr_token]));
+            ->get(route('presencas.qr.registrar', [
+                'atividade' => $atividade,
+                'token' => $token,
+            ]));
 
         $response->assertRedirect();
         $this->assertDatabaseHas('presencas', [
@@ -82,12 +88,19 @@ class PresencaTest extends TestCase
     public function test_presenca_por_qr_nao_pode_ser_duplicada(): void
     {
         [$atividade, $participante] = $this->criarCenario();
+        $token = app(PresencaQrCodeService::class)->token($atividade);
 
         $this->actingAs($participante)
-            ->get(route('presencas.qr.registrar', ['token' => $atividade->qr_token]));
+            ->get(route('presencas.qr.registrar', [
+                'atividade' => $atividade,
+                'token' => $token,
+            ]));
 
         $response = $this->actingAs($participante)
-            ->get(route('presencas.qr.registrar', ['token' => $atividade->qr_token]));
+            ->get(route('presencas.qr.registrar', [
+                'atividade' => $atividade,
+                'token' => $token,
+            ]));
 
         $response->assertRedirect();
         $this->assertSame(1, Presenca::where('atividade_id', $atividade->id)
@@ -99,9 +112,13 @@ class PresencaTest extends TestCase
     {
         [$atividade, $participante, $inscricao] = $this->criarCenario();
         $inscricao->update(['status' => Inscricao::PENDENTE]);
+        $token = app(PresencaQrCodeService::class)->token($atividade);
 
         $response = $this->actingAs($participante)
-            ->get(route('presencas.qr.registrar', ['token' => $atividade->qr_token]));
+            ->get(route('presencas.qr.registrar', [
+                'atividade' => $atividade,
+                'token' => $token,
+            ]));
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('presencas', [
@@ -170,9 +187,13 @@ class PresencaTest extends TestCase
             'presenca_inicio' => now()->addHour(),
             'presenca_fim' => now()->addHours(2),
         ]);
+        $token = app(PresencaQrCodeService::class)->token($atividade);
 
         $response = $this->actingAs($participante)
-            ->get(route('presencas.qr.registrar', ['token' => $atividade->qr_token]));
+            ->get(route('presencas.qr.registrar', [
+                'atividade' => $atividade,
+                'token' => $token,
+            ]));
 
         $response->assertRedirect();
         $response->assertSessionHas('error');
@@ -203,5 +224,62 @@ class PresencaTest extends TestCase
         $content = $response->streamedContent();
         $this->assertStringContainsString('Nome', $content);
         $this->assertStringContainsString('E-mail', $content);
+    }
+
+    public function test_qr_muda_a_cada_60_segundos_e_o_anterior_expira(): void
+    {
+        [$atividade] = $this->criarCenario();
+        $service = app(PresencaQrCodeService::class);
+        $instante = Carbon::parse('2026-12-10 12:00:00');
+        $tokenAtual = $service->token($atividade, $instante);
+        $tokenSeguinte = $service->token($atividade, $instante->copy()->addSeconds(60));
+
+        $this->assertNotSame($tokenAtual, $tokenSeguinte);
+        $this->assertTrue($service->isValid($atividade, $tokenAtual, $instante));
+        $this->assertFalse($service->isValid($atividade, $tokenAtual, $instante->copy()->addSeconds(60)));
+    }
+
+    public function test_regenerar_qr_invalida_o_codigo_anterior(): void
+    {
+        [$atividade] = $this->criarCenario();
+        $service = app(PresencaQrCodeService::class);
+        $tokenAntigo = $service->token($atividade);
+
+        $service->regenerate($atividade);
+
+        $this->assertFalse($service->isValid($atividade, $tokenAntigo));
+    }
+
+    public function test_qr_de_outra_atividade_nao_registra_presenca(): void
+    {
+        [$atividade, $participante] = $this->criarCenario();
+        $outraAtividade = Atividade::create([
+            'edicao_id' => $atividade->edicao_id,
+            'local_id' => $atividade->local_id,
+            'titulo' => 'Outra atividade',
+            'descricao' => 'Descrição',
+            'tipo' => Atividade::TIPO_PALESTRA,
+            'responsavel' => 'Responsável',
+            'inicio' => '2026-10-01 11:00:00',
+            'duracao_minutos' => 60,
+            'data' => '2026-10-01',
+            'horario' => '11:00',
+            'duracao' => 60,
+            'capacidade' => 100,
+            'qr_token' => 'token-outra-atividade',
+        ]);
+        $token = app(PresencaQrCodeService::class)->token($atividade);
+
+        $response = $this->actingAs($participante)
+            ->get(route('presencas.qr.registrar', [
+                'atividade' => $outraAtividade,
+                'token' => $token,
+            ]));
+
+        $response->assertRedirect(route('home'));
+        $this->assertDatabaseMissing('presencas', [
+            'atividade_id' => $outraAtividade->id,
+            'user_id' => $participante->id,
+        ]);
     }
 }
