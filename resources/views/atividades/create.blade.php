@@ -18,6 +18,16 @@
     <form action="{{ route('atividades.store') }}" method="POST">
         @csrf
 
+        <label for="edicao_id">Edição</label>
+        <select id="edicao_id" name="edicao_id" required>
+            <option value="">Selecione uma edição</option>
+            @foreach ($edicoes as $edicao)
+                <option value="{{ $edicao->id }}" @selected(old('edicao_id') == $edicao->id)>
+                    {{ $edicao->nome }} ({{ $edicao->ano }})
+                </option>
+            @endforeach
+        </select>
+
         <label for="titulo">Título</label>
         <input type="text" id="titulo" name="titulo"
                value="{{ old('titulo') }}" required>

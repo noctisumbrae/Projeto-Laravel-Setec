@@ -19,6 +19,7 @@ class AtividadeRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'edicao_id' => ['required', 'exists:edicoes,id'],
             'titulo' => ['required', 'string', 'max:255'],
             'descricao' => ['required', 'string'],
             'tipo' => ['required', Rule::in(['palestra', 'minicurso'])],

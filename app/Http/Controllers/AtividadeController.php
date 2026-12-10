@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AtividadeRequest;
 use App\Models\Atividade;
+use App\Models\Edicao;
 use App\Models\Local;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -23,13 +25,14 @@ class AtividadeController extends Controller
     public function create(): View
     {
         $locais = Local::orderBy('nome')->get();
+        $edicoes = Edicao::orderByDesc('ano')->get();
 
-        return view('atividades.create', compact('locais'));
+        return view('atividades.create', compact('locais', 'edicoes'));
     }
 
     public function store(AtividadeRequest $request): RedirectResponse
     {
-        Atividade::create($request->validated());
+        Atividade::create($this->dadosDaAtividade($request));
 
         return redirect()
             ->route('atividades.index')
@@ -46,15 +49,16 @@ class AtividadeController extends Controller
     public function edit(Atividade $atividade): View
     {
         $locais = Local::orderBy('nome')->get();
+        $edicoes = Edicao::orderByDesc('ano')->get();
 
-        return view('atividades.edit', compact('atividade', 'locais'));
+        return view('atividades.edit', compact('atividade', 'locais', 'edicoes'));
     }
 
     public function update(
         AtividadeRequest $request,
         Atividade $atividade
     ): RedirectResponse {
-        $atividade->update($request->validated());
+        $atividade->update($this->dadosDaAtividade($request));
 
         return redirect()
             ->route('atividades.index')
@@ -68,5 +72,14 @@ class AtividadeController extends Controller
         return redirect()
             ->route('atividades.index')
             ->with('success', 'Atividade excluída com sucesso!');
+    }
+
+    private function dadosDaAtividade(AtividadeRequest $request): array
+    {
+        $dados = $request->validated();
+        $dados['inicio'] = Carbon::parse($dados['data'].' '.$dados['horario']);
+        $dados['duracao_minutos'] = $dados['duracao'];
+
+        return $dados;
     }
 }
