@@ -26,6 +26,13 @@
                         Presenças
                     </a>
                 @endif
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit">Sair ({{ auth()->user()->name }})</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}">Entrar</a>
+                <a href="{{ route('participantes.create') }}">Criar conta</a>
             @endauth
         </nav>
     </header>

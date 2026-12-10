@@ -134,6 +134,27 @@ Acesse no navegador:
 http://127.0.0.1:8000
 ```
 
+## Login e recuperação de senha
+
+Administradores e alunos/participantes acessam o mesmo formulário em `/login`. Após autenticar, administradores são direcionados ao painel de presenças e participantes às inscrições. Novos cadastros criam contas de participante; o perfil de administrador deve ser atribuído somente por alguém autorizado.
+
+Para criar uma conta de administrador localmente, use o Tinker e informe uma senha própria:
+
+```bash
+php artisan tinker
+```
+
+```php
+App\Models\User::create([
+    'name' => 'Administrador',
+    'email' => 'admin@exemplo.com',
+    'password' => 'defina-uma-senha-forte',
+    'perfil' => 'admin',
+]);
+```
+
+O link **Esqueci minha senha** envia um link de redefinição ao e-mail cadastrado. Em desenvolvimento, com `MAIL_MAILER=log`, o link fica em `storage/logs/laravel.log`. Em produção, configure um serviço de e-mail no `.env`.
+
 ### Assets front-end
 
 O projeto mantém a estrutura padrão do Vite do Laravel. Quando houver necessidade de trabalhar com CSS/JavaScript processado pelo Vite:

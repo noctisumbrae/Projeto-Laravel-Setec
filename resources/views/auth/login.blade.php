@@ -5,6 +5,11 @@
 @section('content')
     <div class="cartao cartao--estreito">
         <h2>Entrar</h2>
+        <p class="texto-suave">Acesse com sua conta de administrador ou aluno/participante.</p>
+
+        @if (session('sucesso'))
+            <p role="status">{{ session('sucesso') }}</p>
+        @endif
 
         <form action="{{ route('login.store') }}" method="POST" novalidate>
             @csrf

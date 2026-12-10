@@ -7,6 +7,10 @@
         <h2>Recuperar senha</h2>
         <p class="texto-suave">Informe o e-mail do cadastro. Enviaremos um link para criar uma nova senha.</p>
 
+        @if (session('sucesso'))
+            <p role="status">{{ session('sucesso') }}</p>
+        @endif
+
         <form action="{{ route('password.email') }}" method="POST" novalidate>
             @csrf
             <div class="campo {{ $errors->has('email') ? 'campo--erro' : '' }}">

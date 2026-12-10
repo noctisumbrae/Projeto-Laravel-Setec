@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-/** CONTROLLER - Login e logout do participante. */
+/** Login e logout de participantes e administradores. */
 class LoginController extends Controller
 {
     public function create()
@@ -28,7 +28,11 @@ class LoginController extends Controller
 
         $request->session()->regenerate(); // protege contra session fixation
 
-        return redirect()->intended(route('inscricoes.index'));
+        $destino = Auth::user()->ehAdmin()
+            ? route('presencas.index')
+            : route('inscricoes.index');
+
+        return redirect()->intended($destino);
     }
 
     public function destroy(Request $request)

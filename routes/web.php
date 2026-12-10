@@ -7,8 +7,10 @@ use App\Http\Controllers\SpeakerController;
 use App\Http\Controllers\LocalController;
 use App\Http\Controllers\AtividadeController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\ParticipanteController;
 use App\Http\Controllers\PresencaController;
 use App\Http\Controllers\PresencaQrController;
+use App\Http\Controllers\RecuperacaoSenhaController;
 
 Route::get('/', function () {
     return view('home');
@@ -29,11 +31,32 @@ Route::resource('speakers', SpeakerController::class);
 Route::resource('inscricoes', InscricaoController::class)
     ->parameters(['inscricoes' => 'inscricao']);
 
-Route::get('/login', [LoginController::class, 'create'])->name('login');
-Route::post('/login', [LoginController::class, 'store'])->name('login.store');
-Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:6,1')->name('login.store');
+    Route::get('/cadastro', [ParticipanteController::class, 'create'])->name('participantes.create');
+    Route::post('/cadastro', [ParticipanteController::class, 'store'])->name('participantes.store');
+
+    Route::get('/esqueci-senha', [RecuperacaoSenhaController::class, 'formularioEsqueci'])
+        ->name('password.request');
+    Route::post('/esqueci-senha', [RecuperacaoSenhaController::class, 'enviarLink'])
+        ->middleware('throttle:6,1')
+        ->name('password.email');
+    Route::get('/redefinir-senha/{token}', [RecuperacaoSenhaController::class, 'formularioRedefinir'])
+        ->name('password.reset');
+    Route::post('/redefinir-senha', [RecuperacaoSenhaController::class, 'redefinir'])
+        ->middleware('throttle:6,1')
+        ->name('password.update');
+});
+
+Route::post('/logout', [LoginController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('logout');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/perfil', [ParticipanteController::class, 'edit'])->name('perfil.edit');
+    Route::put('/perfil', [ParticipanteController::class, 'update'])->name('perfil.update');
+
     Route::get('/presencas/{token}', [PresencaController::class, 'registrarPorQr'])
         ->name('presencas.qr.registrar');
 

@@ -6,6 +6,10 @@
     <div class="cartao cartao--estreito">
         <h2>Criar nova senha</h2>
 
+        @if (session('sucesso'))
+            <p role="status">{{ session('sucesso') }}</p>
+        @endif
+
         <form action="{{ route('password.update') }}" method="POST" novalidate>
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">
