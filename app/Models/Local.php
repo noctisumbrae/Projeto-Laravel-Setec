@@ -10,7 +10,7 @@ class Local extends Model
 {
     protected $table = 'locais';
 
-    protected $fillable = ['nome', 'capacidade'];
+    protected $fillable = ['nome', 'tipo', 'capacidade'];
 
     public function atividades(): HasMany
     {

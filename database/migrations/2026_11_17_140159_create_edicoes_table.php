@@ -11,6 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('edicoes')) {
+            if (! Schema::hasColumn('edicoes', 'status')) {
+                Schema::table('edicoes', function (Blueprint $table) {
+                    $table->string('status', 20)->default('planejada')->index();
+                });
+            }
+
+            return;
+        }
+
         Schema::create('edicoes', function (Blueprint $table) {
             $table->id();
             $table->string('nome', 150);

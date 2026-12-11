@@ -29,6 +29,14 @@ class EdicaoRequest extends FormRequest
             'data_inicio' => ['required', 'date'],
             'data_fim' => ['required', 'date', 'after_or_equal:data_inicio'],
             'descricao' => ['nullable', 'string', 'max:5000'],
+            'valor_inscricao' => ['required', 'numeric', 'min:0', 'max:999999.99'],
+            'inscricao_inicio_fatec' => ['nullable', 'date'],
+            'inscricao_fim_fatec' => ['nullable', 'date', 'after_or_equal:inscricao_inicio_fatec'],
+            'inscricoes_externas_habilitadas' => ['nullable', 'boolean'],
+            'inscricao_inicio_externo' => ['nullable', 'date'],
+            'inscricao_fim_externo' => ['nullable', 'date', 'after_or_equal:inscricao_inicio_externo'],
+            'limite_palestras' => ['nullable', 'integer', 'min:1', 'max:65535'],
+            'limite_minicursos' => ['nullable', 'integer', 'min:1', 'max:65535'],
         ];
     }
 
@@ -55,6 +63,13 @@ class EdicaoRequest extends FormRequest
             'data_inicio' => 'data de início',
             'data_fim' => 'data de término',
             'descricao' => 'descrição',
+            'valor_inscricao' => 'taxa de inscrição',
+            'inscricao_inicio_fatec' => 'início das inscrições Fatec',
+            'inscricao_fim_fatec' => 'fim das inscrições Fatec',
+            'inscricao_inicio_externo' => 'início das inscrições externas',
+            'inscricao_fim_externo' => 'fim das inscrições externas',
+            'limite_palestras' => 'limite de palestras',
+            'limite_minicursos' => 'limite de minicursos',
         ];
     }
 }

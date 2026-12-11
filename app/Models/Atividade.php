@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -23,10 +24,13 @@ class Atividade extends Model
     protected $fillable = [
         'edicao_id', 'local_id', 'titulo', 'descricao', 'tipo',
         'responsavel', 'inicio', 'duracao_minutos', 'capacidade',
+        'qr_token', 'presenca_inicio', 'presenca_fim',
     ];
 
     protected $casts = [
         'inicio' => 'datetime',
+        'presenca_inicio' => 'datetime',
+        'presenca_fim' => 'datetime',
     ];
 
     // ---------- Relacionamentos ----------
@@ -39,6 +43,11 @@ class Atividade extends Model
     public function local(): BelongsTo
     {
         return $this->belongsTo(Local::class);
+    }
+
+    public function presencas(): HasMany
+    {
+        return $this->hasMany(Presenca::class)->where('presente', true);
     }
 
     public function inscricoes(): BelongsToMany
@@ -77,6 +86,18 @@ class Atividade extends Model
     public function getRotuloTipoAttribute(): string
     {
         return $this->tipo === self::TIPO_MINICURSO ? 'Minicurso' : 'Palestra';
+    }
+
+    public function participanteConfirmado(User $user): bool
+    {
+        return $user->inscricoes()
+            ->where('edicao_id', $this->edicao_id)
+            ->where('status', Inscricao::CONFIRMADA)
+            ->whereHas('atividades', function ($query) {
+                $query->where('atividades.id', $this->id)
+                    ->where('inscricao_atividade.status', Inscricao::ATIVIDADE_CONFIRMADA);
+            })
+            ->exists();
     }
 
     // ---------- Regras de horário ----------

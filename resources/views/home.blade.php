@@ -21,18 +21,18 @@
 
             <div class="acoes">
                 @guest
-                    <a class="botao" href="{{ route('participantes.create') }}">Criar conta para se inscrever</a>
-                    <a class="botao botao--claro" href="{{ route('login') }}">Já tenho conta</a>
+                    <a class="botao" href="{{ url('/cadastro') }}">Criar conta para se inscrever</a>
+                    <a class="botao botao--claro" href="{{ url('/login') }}">Já tenho conta</a>
                 @else
                     @if($inscricao)
-                        <a class="botao" href="{{ route('inscricoes.show', $inscricao) }}">Ver minha inscrição</a>
+                        <a class="botao" href="{{ url('/inscricoes/'.$inscricao->id) }}">Ver minha inscrição</a>
                     @elseif($motivo)
                         <span class="botao botao--desativado">Inscrições fechadas</span>
                     @else
-                        <a class="botao" href="{{ route('inscricoes.create') }}">Fazer minha inscrição</a>
+                        <a class="botao" href="{{ url('/inscricoes/create') }}">Fazer minha inscrição</a>
                     @endif
                 @endguest
-                <a class="botao botao--claro" href="{{ route('programacao.index') }}">Ver programação</a>
+                <a class="botao botao--claro" href="{{ url('/programacao') }}">Ver programação</a>
             </div>
 
             @auth

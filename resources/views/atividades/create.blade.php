@@ -19,7 +19,7 @@
         <select id="edicao_id" name="edicao_id" required>
             <option value="">Selecione uma edição</option>
             @foreach ($edicoes as $edicao)
-                <option value="{{ $edicao->id }}" @selected(old('edicao_id') == $edicao->id)>
+                <option value="{{ $edicao->id }}" @selected(old('edicao_id', $edicaoId) == $edicao->id)>
                     {{ $edicao->nome }} ({{ $edicao->ano }})
                 </option>
             @endforeach

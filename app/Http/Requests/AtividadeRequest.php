@@ -28,7 +28,7 @@ class AtividadeRequest extends FormRequest
             'inicio' => ['required', 'date'],
             'duracao_minutos' => ['required', 'integer', 'min:1'],
             'capacidade' => ['required', 'integer', 'min:1'],
-            'local_id' => ['required', 'exists:locals,id'],
+            'local_id' => ['required', 'exists:locais,id'],
         ];
     }
 

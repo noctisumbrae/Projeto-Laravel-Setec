@@ -31,6 +31,7 @@
             </form>
         @endif
 
+        <a href="{{ route('atividades.create', ['edicao_id' => $edicao->id]) }}">Cadastrar atividade</a>
         <a href="{{ route('edicoes.index') }}">Voltar</a>
     </div>
 @endsection

@@ -24,8 +24,9 @@ class AtividadeController extends Controller
     {
         $locais = Local::orderBy('nome')->get();
         $edicoes = Edicao::orderByDesc('ano')->get();
+        $edicaoId = request()->query('edicao_id');
 
-        return view('atividades.create', compact('locais', 'edicoes'));
+        return view('atividades.create', compact('locais', 'edicoes', 'edicaoId'));
     }
 
     public function store(AtividadeRequest $request): RedirectResponse

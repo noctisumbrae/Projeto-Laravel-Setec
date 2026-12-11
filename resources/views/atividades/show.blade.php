@@ -19,6 +19,12 @@
     <p><strong>Local:</strong> {{ $atividade->local?->nome ?? 'Não informado' }}</p>
     <p><strong>Edição:</strong> {{ $atividade->edicao?->nome ?? 'Não informado' }}</p>
 
+    @auth
+        @if(! auth()->user()->ehAdmin() && $atividade->participanteConfirmado(auth()->user()))
+            <a href="{{ route('presencas.qr.participante', $atividade) }}">Meu QR de presença</a>
+        @endif
+    @endauth
+
     <a href="{{ route('atividades.edit', $atividade) }}">Editar</a>
     <a href="{{ route('atividades.index') }}">Voltar</a>
 </body>

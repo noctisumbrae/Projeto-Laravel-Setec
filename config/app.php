@@ -3,6 +3,7 @@
 return [
     'providers' => Illuminate\Support\ServiceProvider::defaultProviders()->merge([
         App\Providers\AppServiceProvider::class,
+        App\Providers\RouteServiceProvider::class,
     ])->toArray(),
     'name' => env('APP_NAME', 'Laravel'),
     'env' => env('APP_ENV', 'production'),

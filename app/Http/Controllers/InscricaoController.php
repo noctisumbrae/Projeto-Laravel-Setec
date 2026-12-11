@@ -21,7 +21,7 @@ class InscricaoController extends Controller
             ->withCount('atividades')
             ->where('user_id', Auth::id())
             ->latest()
-            ->get();
+            ->paginate(10);
 
         return view('inscricoes.index', compact('inscricoes'));
     }

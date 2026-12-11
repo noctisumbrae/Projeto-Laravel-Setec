@@ -143,6 +143,27 @@ table {
     overflow: hidden;
 }
 
+.table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.table-scroll table {
+    min-width: 640px;
+}
+
+.qr-code svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.qr-token {
+    display: block;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+}
+
 .container > a {
     display: inline-block;
     background-color: #2563eb;
@@ -228,4 +249,220 @@ table {
     background-color: #475569;
 }
 
+.cabecalho h1 a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.menu form {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+}
+
+.menu__sair {
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 5px;
+    background: #334e68;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+    margin: 0;
+}
+
+.menu__sair:hover {
+    background: #486581;
+}
+
+.presencas {
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
+}
+
+.presencas__tabela {
+    overflow-x: auto;
+}
+
+.presencas__tabela table {
+    min-width: 640px;
+}
+
+.presencas__acoes {
+    min-width: 190px;
+}
+
+.presencas__acoes a {
+    display: inline-block;
+    margin: 0 .75rem .25rem 0;
+    padding: .45rem .7rem;
+    border-radius: 5px;
+    background: #2563eb;
+    color: #fff;
+}
+
+.presencas .botao {
+    display: inline-block;
+    padding: .55rem 1rem;
+    border: 1px solid #2563eb;
+    border-radius: 5px;
+    background: #2563eb;
+    color: #fff;
+    text-decoration: none;
+}
+
+.presencas .botao--claro {
+    background: #fff;
+    color: #2563eb;
+}
+
+.presencas__scanner,
+.presencas__ausente {
+    margin: 1rem 0;
+    padding: 1.25rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.presencas__form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: .75rem;
+    margin: .75rem 0 0;
+    padding: 0;
+    background: transparent;
+}
+
+.presencas__form label {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.presencas__form input {
+    min-width: 0;
+    min-height: 44px;
+}
+
+.presencas__form button {
+    min-height: 44px;
+    margin: 0;
+}
+
+.presencas__lista {
+    margin: .75rem 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    background: transparent;
+    color: #333;
+}
+
+.presencas__lista li {
+    margin-bottom: .5rem;
+    padding: .9rem 1rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    background: #fff;
+}
+
+.presencas__ausente {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.presencas__qr {
+    text-align: center;
+}
+
+.presencas__temporizador strong {
+    display: inline-block;
+    min-width: 4.5rem;
+    padding: .2rem .5rem;
+    border-radius: 5px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-variant-numeric: tabular-nums;
+}
+
+.presencas__qr-imagem {
+    width: min(100%, 360px);
+    margin: 1.25rem auto;
+}
+
+.presencas__qr-imagem svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.presencas__qr-link {
+    max-width: 680px;
+    margin: 0 auto 1rem;
+    overflow-wrap: anywhere;
+}
+
+.presencas__token {
+    display: block;
+    padding: .75rem;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    background: #f4f6f9;
+    border-radius: 5px;
+}
+
+@media (max-width: 640px) {
+    body {
+        padding: 16px;
+    }
+
+    .cabecalho {
+        margin: -16px -16px 20px;
+        padding: 18px 16px;
+    }
+
+    .menu {
+        gap: 8px;
+    }
+
+    .menu a,
+    .menu__sair {
+        padding: 9px 11px;
+    }
+
+    .presencas {
+        padding-top: 1rem;
+        padding-bottom: 2rem;
+    }
+
+    .presencas h1 {
+        font-size: 1.5rem;
+        overflow-wrap: anywhere;
+    }
+
+    .presencas__form {
+        grid-template-columns: 1fr;
+    }
+
+    .presencas__form label {
+        grid-column: auto;
+    }
+
+    .presencas__form button,
+    .presencas__qr .presencas__form button {
+        width: 100%;
+    }
+
+    .presencas__ausente {
+        align-items: stretch;
+        flex-direction: column;
+        gap: .5rem;
+    }
+
+    .presencas__qr-imagem {
+        width: min(82vw, 320px);
+    }
+}
 

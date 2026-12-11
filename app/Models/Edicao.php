@@ -12,13 +12,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Edicao extends Model
 {
+    public const PLANEJADA = 'planejada';
+    public const ATIVA = 'ativa';
+    public const ENCERRADA = 'encerrada';
+    public const STATUS = [self::PLANEJADA, self::ATIVA, self::ENCERRADA];
+
     protected $table = 'edicoes';
 
     protected $fillable = [
         'nome', 'ano', 'descricao', 'data_inicio', 'data_fim', 'ativa', 'valor_inscricao',
         'inscricao_inicio_fatec', 'inscricao_fim_fatec',
         'inscricoes_externas_habilitadas', 'inscricao_inicio_externo', 'inscricao_fim_externo',
-        'limite_palestras', 'limite_minicursos',
+        'limite_palestras', 'limite_minicursos', 'status',
     ];
 
     protected $casts = [
@@ -47,10 +52,41 @@ class Edicao extends Model
 
     // ---------- Consultas ----------
 
+    public function scopeAtiva($query)
+    {
+        return $query->where(function ($query) {
+            $query->where('status', self::ATIVA)
+                ->orWhere('ativa', true);
+        });
+    }
+
     /** Edição vigente = a edição ativa mais recente. */
     public static function vigente(): ?self
     {
-        return static::where('ativa', true)->orderByDesc('ano')->first();
+        return static::ativa()->orderByDesc('ano')->first();
+    }
+
+    public function getStatusAttribute(?string $value): string
+    {
+        if ($value === self::ENCERRADA) {
+            return self::ENCERRADA;
+        }
+
+        if ($value === self::ATIVA || (bool) ($this->attributes['ativa'] ?? false)) {
+            return self::ATIVA;
+        }
+
+        return $value ?? self::PLANEJADA;
+    }
+
+    public function estaAtiva(): bool
+    {
+        return $this->status === self::ATIVA;
+    }
+
+    public function estaEncerrada(): bool
+    {
+        return $this->status === self::ENCERRADA;
     }
 
     // ---------- Regras de período de inscrição ----------

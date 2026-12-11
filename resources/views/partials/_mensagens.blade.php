@@ -1,7 +1,7 @@
-@if(session('sucesso'))
-    <div class="alerta alerta--sucesso" role="status">{{ session('sucesso') }}</div>
+@if(session('sucesso') || session('success'))
+    <div class="alerta alerta--sucesso" role="status">{{ session('sucesso') ?? session('success') }}</div>
 @endif
 
-@if(session('erro'))
-    <div class="alerta alerta--erro" role="alert">{{ session('erro') }}</div>
+@if(session('erro') || session('error'))
+    <div class="alerta alerta--erro" role="alert">{{ session('erro') ?? session('error') }}</div>
 @endif

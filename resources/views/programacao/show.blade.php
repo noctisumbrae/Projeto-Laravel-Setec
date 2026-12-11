@@ -33,6 +33,12 @@
 
         <p class="campo__ajuda">Capacidade: {{ $atividade->capacidade }} · Vagas disponíveis: {{ $atividade->vagas_disponiveis }}</p>
 
+        @auth
+            @if(! auth()->user()->ehAdmin() && $atividade->participanteConfirmado(auth()->user()))
+                <p><a class="botao" href="{{ route('presencas.qr.participante', $atividade) }}">Meu QR de presença</a></p>
+            @endif
+        @endauth
+
         <a class="botao botao--claro" href="{{ route('programacao.index') }}">Voltar à programação</a>
     </div>
 @endsection

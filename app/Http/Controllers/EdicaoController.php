@@ -16,7 +16,11 @@ class EdicaoController extends Controller
         $status = $request->query('status');
 
         $edicoes = Edicao::query()
-            ->when(in_array($status, Edicao::STATUS, true), fn ($q) => $q->where('status', $status))
+            ->when($status === Edicao::ATIVA, fn ($query) => $query->ativa())
+            ->when(
+                in_array($status, [Edicao::PLANEJADA, Edicao::ENCERRADA], true),
+                fn ($query) => $query->where('status', $status)->where('ativa', false)
+            )
             ->orderByDesc('ano')
             ->paginate(10)
             ->withQueryString();
@@ -31,7 +35,11 @@ class EdicaoController extends Controller
 
     public function store(EdicaoRequest $request): RedirectResponse
     {
-        $edicao = Edicao::create($request->validated() + ['status' => Edicao::PLANEJADA]);
+        $dados = $request->validated();
+        $dados['inscricoes_externas_habilitadas'] = $request->boolean('inscricoes_externas_habilitadas');
+        $dados['status'] = Edicao::PLANEJADA;
+        $dados['ativa'] = false;
+        $edicao = Edicao::create($dados);
 
         return redirect()
             ->route('edicoes.show', $edicao)
@@ -89,7 +97,7 @@ class EdicaoController extends Controller
                 return ['error', "Já existe uma edição ativa ({$outra->nome} - {$outra->ano}). Encerre-a antes de ativar outra."];
             }
 
-            $edicao->update(['status' => Edicao::ATIVA]);
+            $edicao->update(['status' => Edicao::ATIVA, 'ativa' => true]);
 
             return ['success', 'Edição ativada com sucesso.'];
         });
@@ -105,7 +113,7 @@ class EdicaoController extends Controller
                 ->with('error', 'Somente edições ativas podem ser encerradas.');
         }
 
-        $edicao->update(['status' => Edicao::ENCERRADA]);
+        $edicao->update(['status' => Edicao::ENCERRADA, 'ativa' => false]);
 
         return redirect()
             ->route('edicoes.show', $edicao)

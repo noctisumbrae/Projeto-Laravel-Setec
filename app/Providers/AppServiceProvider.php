@@ -5,6 +5,8 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use App\Policies\InscricaoPolicy;
 use App\Models\Inscricao;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -15,8 +17,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Gate::inscricao(function (User $user, $inscricao) {
-            return (new InscricaoPolicy($user))->view($user, $inscricao);
-        });
+        Gate::policy(Inscricao::class, InscricaoPolicy::class);
+        Gate::define('manage-events', fn (User $user): bool => $user->ehAdmin());
     }
 }

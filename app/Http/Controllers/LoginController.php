@@ -28,7 +28,11 @@ class LoginController extends Controller
 
         $request->session()->regenerate(); // protege contra session fixation
 
-        return redirect()->intended(route('inscricoes.index'));
+        $destino = $request->user()->ehAdmin()
+            ? route('presencas.index')
+            : route('inscricoes.index');
+
+        return redirect()->intended($destino);
     }
 
     public function destroy(Request $request)
